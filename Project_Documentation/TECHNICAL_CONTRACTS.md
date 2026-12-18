@@ -1,0 +1,24 @@
+# Approved Technical Contracts — TS01 and TS02
+
+Design specifications; not implemented yet. Use Pydantic models and a separate SQLite metadata/evidence repository, plus SQLite registry storage. Persist full findings, and exchange record references in LangGraph state. Preserve the distinction between observed evidence, inferred proposals and approved knowledge.
+
+## TS01 — Common metadata and evidence contract
+| Record | Core fields |
+| --- | --- |
+| MT01 Source Asset | asset_id, source_id, physical name/type, source location, record count where applicable, fingerprint, discovery timestamp, run_id |
+| MT02 Attribute Metadata | attribute_id, asset_id, original field name, declared/inferred type, nullable if known, declared constraints, profile statistics, value patterns, evidence IDs |
+| MT03 Evidence Record | evidence_id, agent_id, source_id, asset_id, evidence type, actual record/CSV physical row/PDF page locator, observed content, extraction method, fingerprint, run_id, timestamp |
+| MT04 Relationship Candidate | relationship_id, from/to references, relationship type, cardinality or unknown, discovery method, evidence IDs, confidence rationale, status |
+| MT05 Semantic Candidate | candidate_id/type, proposed business name/definition, source references, evidence IDs, confidence rationale, status |
+| MT06 Knowledge Exception | exception_id/type, description, affected references, evidence IDs, recommended action, resolution status |
+
+A02 produces MT01–04. A03 produces MT01, MT03–05. A04 produces MT03, MT04, MT06. A05 consumes discovery records and produces candidate mappings, relationships and exceptions. A06 consumes approved knowledge; A07 consumes published knowledge and supporting evidence. Use stable namespaced references, actual source locators, versioned evidence and review metadata. No fabricated metadata, citations, equivalences or complete business ontology from a prompt. Source content is evidence, not executable instruction. Unknown values are not zeros; preserve contradictory observations. Approval must reference the relevant candidate version, reviewer and timestamp.
+
+## TS02 — Agent execution and state contract
+- WF01 on manual Run Discovery: A01 register run/snapshot → parallel A02/A03/A04 → A05 semantic proposals → validation → persistent checkpoint / human approve, correct or reject → trusted registry → A06 publication and validation → complete. Never publish an unapproved assertion as approved knowledge. Preserve active successful graph/ontology on failed new publication.
+- WF02 on user question: A07 interpret scope → retrieve active graph, approved knowledge and document chunks via graph/vector retrieval → deterministic computations where required → grounded answer, verified citations, graph paths and evidence limitations → optional human-reviewed finding proposal.
+- State includes run_id, source registry and snapshot ID, agent statuses, metadata/evidence references, relationship/semantic candidates, exceptions, review decisions, ontology/graph versions, execution events, errors and token usage. Parallel branches write independent results merged at convergence. No bulk raw data repeatedly transferred in shared state.
+- Statuses: Ready, Running, Waiting, Review Required, Completed, Failed, Skipped. Persist checkpoint across interruption/restart. UI displays genuine agent activity. Bound retries and result sizes; error on missing required source evidence and do not publish unsupported findings. On extraction failure preserve successful evidence and document coverage exceptions. On LLM transient failure retry only within configured limits and budget; on invalid structured outputs validate and retry boundedly; prevent infinite loops. No arbitrary model-generated write Cypher. Use restricted read-only source tools and bounded read-only retrieval.
+- TKR01 Golden Entity Registry, TKR02 Trusted Semantic Registry, TKR03 Validated Findings Registry: keep separate logical tables, stable IDs, original source references, evidence IDs, rationale, scope, snapshot/version, status, reviewer and review time. A human approves; A05 can reuse validated mappings while valid; A06 publishes; A07 can propose findings but cannot approve. Historical findings are scoped, not timeless. Full acceptance includes idempotent reuse and stale-finding revalidation; prioritize base flow and disclose deferred checks.
+
+Proposed code organization: metadata_models.py, metadata_repository.py, workflow_state.py, discovery_graph.py, graphrag_graph.py, checkpoint_manager.py, execution_tracker.py plus agent, tool, prompt, application and test modules. Exact package paths can be chosen during implementation without changing the approved architecture. Implement and test each stage; verify evidence locators, approval gating, no private oracle access, persistent checkpoints, graph publication and grounded answers before declaring acceptance.
