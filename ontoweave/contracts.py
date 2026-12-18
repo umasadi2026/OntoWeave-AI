@@ -107,4 +107,4 @@ class KnowledgeException(Record):
     affected_references: list[str] = Field(min_length=1)
     evidence_ids: list[str] = Field(min_length=1)
     recommended_action: str
-    resolution_status: Literal["open", "resolved"] = "open"
+    resolution_status: Literal["open", "resolved", "rejected", "superseded"] = "open"

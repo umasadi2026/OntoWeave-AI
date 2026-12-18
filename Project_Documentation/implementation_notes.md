@@ -77,3 +77,172 @@ acceptance or private evaluator tests were executed. No connectivity was recheck
 The configured Neo4j database and all existing graph content remain untouched.
 
 Proposed commit: `Implement Stage 1 source foundations and TS01 persistence`
+
+
+## Stage 2 ? independent discovery agents (18 December 2026)
+
+### Implementation
+
+- `discovery_tools.py`: bounded read-only SQLite/CSV scans, schema and attribute
+  profiles, observed single/composite key checks, declared constraints, exact value
+  overlaps and observed cardinalities. Candidate joins are evidence-linked proposals,
+  never semantic equivalence. A04's event-specific overlap preserves event scope.
+- `discovery_agents.py`: A02, A03 and A04 only. LangChain StructuredTools and actual
+  GPT-4.1 Mini tool selection, up to three investigation calls and one structured
+  final call. Zero automatic transport retries. One explicit output correction may
+  reuse persisted observations without rescanning or repeating paid discovery.
+- `discovery_store.py`: TS01 observations/candidates/exceptions, durable evidence
+  aliases, execution status/events, tool names/arguments, elapsed times and safe
+  error types. No hidden reasoning or credential-bearing exceptions are logged.
+- `llm_budget.py`: durable SQLite cost reservations and usage ledger, cumulative
+  Stage 2 target at most $0.50, conservative input byte/token envelope (64,000),
+  1,600 output-token investigation limit, final limits 6,000 (A02/A04) and 16,000
+  (A03). Unknown usage or transport outcomes stop further paid calls. Successful
+  identical requests can reuse persisted responses; reused responses bill no new
+  tokens. Unresolved reservations must be reconciled, never silently deleted.
+- `stage2.py`: explicit independent agent runner; deterministic offline mode by
+  default, paid calls require --live. Reports and API responses remain under
+  ignored runtime storage. There is no A01/A05 orchestration, registry approval,
+  graph connection, ontology publication or UI in Stage 2.
+
+### Evidence and boundaries
+
+Each scan persists original row observations. SQLite row evidence uses observed
+primary keys (rowid if no declared key); CSV locators preserve physical starting
+lines, including multiline records. Profiles and overlap evidence identify their
+schema/file and complete bounded scan scope. A03 uses actual PyMuPDF page text,
+retains document/page references and source wording, and stores extracted raw and
+normalized values separately in proposed MT05 records. Exact source quotes and
+known evidence/asset references are validated before candidate persistence.
+Missing document extraction creates coverage exceptions; unknown amounts stay
+unknown. A04 interpretations are MT06 review-required exceptions, and reference
+associations are unapproved MT04 candidates. Deterministic source infrastructure
+also inventories/profiles the supporting datasets used by A04; it does not add an
+agent or seed a registry.
+
+Only the approved source roots and minimal runtime briefing enter discovery.
+Source fingerprints are compared with the run snapshot before inspection and
+before inference persistence. Original source assets remain unchanged and retain
+Git's `data/sources/** -text` byte-preservation rule. No private QA is accessed.
+
+### Dependencies and API pricing
+
+Installed only PyMuPDF 1.26.7, verified local import, and refreshed requirements.txt.
+The latest PyMuPDF package's unnecessary layout/ML dependency download was cancelled
+before installation; those packages were not installed. Pandas was unnecessary:
+standard-library CSV, SQLite and Decimal provide deterministic measurements here.
+
+GPT-4.1 Mini standard text pricing was verified on 18 December 2026 at
+https://developers.openai.com/api/docs/models/gpt-4.1-mini : $0.40/million input,
+$1.60/million output. Estimates conservatively ignore cached-input discounts and
+are usage-based estimates, not an independently reconciled OpenAI invoice. The
+existing approved model was retained. The published model page marks it deprecated;
+no model migration was made. Pricing must be rechecked before later paid stages.
+
+### Commands
+
+From the project root in VS Code PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -B -m ontoweave.stage2 --agent A02
+.\.venv\Scripts\python.exe -B -m ontoweave.stage2 --agent A03
+.\.venv\Scripts\python.exe -B -m ontoweave.stage2 --agent A04
+```
+
+Offline commands create new inventory/observation runs; they do not call OpenAI.
+Add `--live` only to request another paid investigation. All paid invocations share
+one durable Stage 2 ledger and $0.50 ceiling; rerunning creates another discovery
+run, so inspect persisted results first. To correct one failed structured output:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m ontoweave.stage2 --agent A02 --live --repair-run <run-id>
+```
+
+Do not collect root test_llm.py/test_neo4j.py as offline tests. No private evaluator
+or full application acceptance run is included. Actual live results, costs and
+final tests are recorded in build_progress.md at the Stage 2 checkpoint.
+
+
+### Validation failures and partial results
+
+The first A02 live result violated citation and agent-output contracts. Its raw
+response remains in the private local API ledger, not trusted metadata. One paid
+correction fixed the enum/shape violations but retained eight paraphrased quotes.
+Those eight summaries were rejected, never rewritten into source evidence.
+Measured metadata and eight evidence-referenced contextual associations were
+retained. Invalid inference is explicitly quarantined in MT06 and execution events;
+reports mark the rejection count and limitations. Candidate references and exact
+quotes are still checked individually; validation has not been bypassed. Stored
+results can be validated offline with `--validate-run <run-id>`, without another
+API request. Evidence aliases are durable and reports resolve them to full IDs and
+source locators. Earlier failure events and exceptions remain historical evidence.
+
+Document page coverage is checked; a field on every page does not prove complete
+attribute extraction. Semantic interpretation, normalization ambiguity and candidate
+relationships still require human review in later approved stages. Stage 2 never
+marks an inferred candidate approved or writes a Trusted Knowledge Registry.
+
+
+### Final Stage 2 verification and persistence details
+
+Final combined suite: 32 technical tests passed in 92.267 seconds (13 Stage 1
+regressions plus 19 Stage 2 tests). They are distinct from private application
+acceptance. Verified 14 original working source files and HEAD blobs against ZIP
+entries. SQLite integrity and foreign keys passed; all trusted registry tables
+remain empty. All three real agent tests completed with explicit quarantines and
+an A03 targeted coverage supplement. Final usage/cost and per-agent counts are in
+build_progress.md and ignored runtime/stage2_summary.json.
+
+Later result versions append to agent_result_revisions; the original agent_results
+snapshot is retained. Read the highest revision if present, otherwise the original.
+A03 --supplement-run <run-id> --live permits at most one targeted call for pages
+with no retained fields. It preserves old candidates, adds an immutable result
+revision and does not rescan source documents. A04 offline validation can measure
+reference candidates from the persisted table/column selection, scoped separately
+to each observed event type. Complete timestamp bounds are deterministic. Aggregate
+claims supported only by a schema or single row/page are quarantined.
+
+Initial development tests caught API-ledger SQL placeholder and immutable exception
+ID collisions; both were fixed and regression tests passed. Repeated source tools
+reuse the original observations rather than changing immutable timestamps.
+Historical errors/coverage exceptions remain visible even when later results fill
+coverage. They must not be confused with the current retained result version.
+
+Stage 2 is complete for review. No Stage 3 integration, ontology/graph publication,
+UI, commit or push has been performed.
+
+
+## Focused Stage 2 remediation
+
+New modules: discovery_validation.py (exact citations, allowlisted transformations,
+source-span traces and independently recomputed cardinality), discovery_governance.py
+(append-only lifecycle and fail-closed eligible discovery bundles), and
+stage2_remediation.py (offline replay/inspection). DiscoveryAgent now validates
+citations/fields/relationships through these functions before persistence and
+reconciles lifecycle afterward. Evidence alias allocation reuses durable IDs when
+stores are reopened. No extra agent, framework, trusted registry or source exists.
+
+Source observations and original record payloads remain immutable. Lifecycle lives
+in append-only discovery_dispositions; effective exception projections distinguish
+open/resolved/rejected/superseded while raw original MT06 status remains historical.
+Candidate validation is not human approval. Original MT05 revisions are superseded,
+not overwritten; new definitions separate agent_reported_value, source raw_values,
+normalized_value, quote_start and transform spans/version. Ambiguous, invented,
+malformed or nonfinite values are rejected. Multi-value members must each match a
+distinct nonoverlapping source span. No arbitrary executable mapping is accepted.
+
+Consumer contract for subsequent approved integration:
+`DiscoveryGovernance(root).eligible_discovery(run_id)`. It verifies current source
+fingerprints, a complete record-set manifest, policy version, record hashes and
+proofs. Only eligible_candidates may be used as validated discovery proposals.
+unresolved_conflicts and open_issues are review-only context; historical_records
+are not current assertions. measured_observations are explicitly separate from
+agent interpretations. Do not reconstruct current state by scanning raw records
+or older agent_results snapshots. No Stage 3 agent or workflow was implemented.
+
+Additional estimated API cost: zero; no model retest needed. Baseline 32 offline
+tests and final 42 tests passed; final runtime 92.709 seconds. Raw 1,879 original
+record payloads, API ledger, 14 source assets and HEAD blobs were verified unchanged.
+Current state, evidence examples, remaining uncertainty and verification commands
+are in the updated discovery review/build progress and ignored remediation summary.
