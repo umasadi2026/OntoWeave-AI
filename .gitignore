@@ -1,0 +1,25 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Private evaluation data
+private_qa/
+benchmark_private/
+generator/
+variants/
+
+# Generated files
+*.log
+.pytest_cache/
+.streamlit/secrets.toml
