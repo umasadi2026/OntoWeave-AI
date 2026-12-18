@@ -1,0 +1,2 @@
+# Preserve original runtime source bytes in Git, including CSV line endings.
+data/sources/** -text

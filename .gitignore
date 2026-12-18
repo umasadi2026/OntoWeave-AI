@@ -23,3 +23,6 @@ variants/
 *.log
 .pytest_cache/
 .streamlit/secrets.toml
+
+# Generated OntoWeave state; original data/sources assets remain trackable
+/runtime/
