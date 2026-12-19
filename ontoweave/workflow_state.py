@@ -23,3 +23,4 @@ class WorkflowState(TypedDict,total=False):
     review_decision_ref: str
     ontology_version: str | None
     graph_version: str | None
+    publication_requested: bool

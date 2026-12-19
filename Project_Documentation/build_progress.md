@@ -5,8 +5,9 @@
 | 0 | Approved by user | Read-only inspection and implementation plan reviewed |
 | 1 | Approved, committed and pushed by user | Offline foundation, preserved runtime sources, TS01 persistence and empty registries |
 | 2 | Approved, committed and pushed by user | Stage 2 remediation and evidence validation; baseline commit `5887e95` |
-| 3 | Implemented; semantic coverage reviewed offline, awaiting user review | Version 3 human-review interrupt; export bridge and ten EOB claim links proposed; identity conflict retained; no knowledge approved |
-| 4–7 | Not started | Require subsequent stage approval |
+| 3 | Approved and complete | Persisted human-approved Version 4; 85 registry bindings, deferred items excluded |
+| 4 | Implemented; awaiting user stage review | Active approved ontology/Neo4j version, actual vector retrieval, 70 offline + 4 real Neo4j tests passed |
+| 5–7 | Not started | Require subsequent stage approval |
 
 ## Stage 1 checkpoint — 18 December 2026
 
@@ -383,3 +384,84 @@ Complete results and source witnesses: `runtime/semantic_review.md` and
 `runtime/reviews/wf-stage3-live-review_v3_review.json`. Additional API cost $0.00;
 Stage 3 estimate remains $0.2052328 / 19 requests. No private QA, automatic knowledge
 approval, Neo4j publication, commit/push or Stage 4 work occurred.
+
+## Stage 4 — current publication checkpoint
+
+Implemented A06 only. It consumes exact persisted human-approved Version 4/hash
+`proposal:39741bd815d62175a22174d17fe611f9c37270e5e42712256e7f3fe378036e92`,
+the applied approval, 85 valid registry bindings and associated source snapshot.
+No regenerated/unapproved semantic plan is accepted. Current active ontology/graph:
+`publication:12cfa616e0dc7d6c8e33e883be103837c4f7737783b71bafb445bc3b9d2b378b`.
+
+Versioned machine-readable ontology and exact graph manifest are under
+runtime/ontologies and runtime/publications. Neo4j contains 1,553 version nodes
+(including 696 source-record entities), one control node and 3,962 relationships.
+All approved concepts/attributes/relationships/rules/findings, provenance, observed
+optionality, four open and three quarantined exceptions are retained. No inferred
+patient/account merging or deferred document-to-claim instance links were published.
+Exact decimal strings, original values, null/unknown flags and source-record grain
+are preserved.
+
+Publication uses controlled labels, parameterized writes, version-scoped MERGE,
+exact full-manifest validation and transactional compare-and-set activation.
+Initial real publication completed in 31.921 seconds; actual production replay
+completed in 13.969 seconds with identical counts and no additional paid requests.
+Fresh-process workflow status restores A06/A01 Completed and both active versions.
+
+Twenty page-bound chunks from ten approved source-evidence pages are embedded with
+text-embedding-3-small (1,536 dimensions). Server compatibility and official pricing
+were verified first. Vector index ow_vec_29d474be0f4692e3 is ONLINE; self-retrieval
+and a newly embedded source-excerpt query passed actual Neo4j vector search.
+The source-page top match was EOB_C307.pdf page 1, score 0.9919797778129578.
+
+Final offline regression: **70 passed, zero failures/errors, 172.784 seconds**.
+New Stage 4 tests alone: **11 passed**, 25.205 seconds (included in 70).
+Real Neo4j integration: **4 passed, zero failures/errors, 55.812 seconds**;
+**74 distinct suite/integration cases passed overall**. Integration tests use cached
+real vectors in a unique app namespace, verify per-relation counts/provenance,
+idempotence, preserved last-active graph on failure, rejection of inactive-version
+retrieval and tamper detection. Only test-owned fixtures/indexes were cleaned up;
+production and an unrelated sentinel were preserved. No hidden/private QA or full
+business acceptance was executed.
+Final hardening verifies raw row counts and endpoint app/version identity, rejecting
+duplicate relationship IDs and cross-version endpoint substitution. Offline/real
+adversarial tests and live production revalidation passed; the graph still has
+1,554 total nodes, 3,962 edges, 51 explicit unknown flags and zero deferred document
+instance links. No test fixtures remain.
+
+Additional estimated API cost: **$0.00004978** for **2 embedding requests / 2,489
+input tokens**. Chat generation calls: zero. Unknown charges: zero. Both production
+replay and integration tests used the cache with no new paid calls. Stage 4 remains
+below its enforced $0.50 ceiling. No dependency installation was necessary;
+requirements.txt remains unchanged and pip check passes.
+
+All 3,898 original metadata records, approvals, registry bindings/contents and 14
+source ZIP/HEAD byte comparisons passed. SQLite integrity/foreign-key checks passed.
+No credentials/runtime databases/private QA are staged. No commit/push performed.
+
+The separate EOB-link contract remains unapproved and disabled:
+`runtime/contracts/e3261c8181b8fd9c49ffb060a827ee1a0a92791eb34a7fe4150368049331090c.json`
+and its Markdown review companion. It proposes ten content-derived matches with
+explicit missing/duplicate-match, provenance, identity and reported-payment rules.
+It requires separate human approval and guarded execution review before links are
+enabled. Existing document attributes/chunks do not authorize those joins.
+
+Complete implementation, test, cost, artifact and verification report:
+`runtime/stage4_review.md`. Proposed commit:
+`Implement Stage 4 approval-gated ontology and Neo4j publication`.
+
+Ready for Stage 5 implementation on the approved published subset upon explicit
+user approval. A07/Stage 5, Streamlit and private acceptance remain unimplemented.
+
+
+## Stage 4: separately approved EOB-to-claim execution support
+
+Uma approved exact contract Version 2; separate execution/publication approval is still pending. Added `ontoweave/document_links.py`, offline link tests and an isolated real Neo4j integration case. The dry run proposes one semantic relationship definition and ten associations, with zero new source entities. All 20 embeddings are cache-only. Detailed implementation, manifest hashes, review/execute commands and final test results: `runtime/eob_claim_link_execution_review.md`. No production links, API requests, commit/push or Stage 5 work are authorized by contract approval alone.
+
+
+Stage 4 document-link execution verification complete: **86 offline regression tests passed / 0 failed (252.478 s); 5 real isolated Neo4j integration tests passed / 0 failed (94.436 s)**. No OpenAI calls or additional cost. Actual production graph remains 1,554 nodes / 3,962 relationships, zero new document-link associations; all 14 source files match ZIP and HEAD bytes. Uma's Version 2 contract approval is persisted independently; publication/execution authorization remains absent. Exact proposed manifest and future CLI steps: `runtime/eob_claim_link_execution_review.md`; dry-run: `runtime/document_link_dry_run.json` (hash `document_link_manifest:e4d6caf53842118325302dc17ba3889086116df84af7b0f0633c6436b1cca5ac`). Proposed new inactive version: 1,554 version nodes / 3,972 relationships, comprising unchanged base plus one relationship definition and ten associations. No new source entities, production publication, commit/push or Stage 5 work. Awaiting human dry-run review and separate execution authorization.
+
+
+## Human-authorized document linkage publication completed
+
+Uma separately authorized exact manifest `document_link_manifest:e4d6caf53842118325302dc17ba3889086116df84af7b0f0633c6436b1cca5ac`. Guarded publication and activation succeeded. Active graph version: `publication:fd7821bebf3d518613cb69da83383b6aff5dda54fb9bc8fbdfca30e82eae1c15`; verified active version nodes/relationships: 1,554 / 3,972, plus one shared application control node. All ten approved EOB-to-claim associations matched the exact authorized pairs, contract approval and evidence IDs. The previous 1,553-node / 3,962-relationship version remains intact. Across retained versions the application has 3,108 nodes including control and 7,934 relationships. The new vector index is ONLINE and actual active-version retrieval passed using cached vectors; the embedding ledger is unchanged at two requests / 2,489 tokens / $0.00004978 cumulative. Additional API cost: $0.00. No remaining publication blockers, no Stage 5, no commit/push. Detailed verification: `runtime/document_link_publication_verification.json`; persisted authorization and execution receipt retained. The immutable dry-run manifest intentionally retains its original preparation status; the execution audit and this verification record establish completion.

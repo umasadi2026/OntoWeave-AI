@@ -117,12 +117,27 @@ class DiscoveryWorkflow:
             graph.add_node('A01',self.supervisor)
             for agent_id in ('A02','A03','A04'):graph.add_node(agent_id,self.branch(agent_id))
             graph.add_node('A05',self.semantic);graph.add_node('human_review',self.human_review)
+            graph.add_node('A06',self.publication)
             graph.add_edge(START,'A01')
             for agent_id in ('A02','A03','A04'):graph.add_edge('A01',agent_id)
             graph.add_edge(['A02','A03','A04'],'A05');graph.add_edge('A05','human_review')
-            graph.add_conditional_edges('human_review',lambda state:'human_review' if state['review_status']=='Review Required' else END,
-                {'human_review':'human_review',END:END})
+            graph.add_conditional_edges('human_review',lambda state:'human_review' if state['review_status']=='Review Required' else ('A06' if state['review_status']=='Approved' and state.get('publication_requested') else END),
+                {'human_review':'human_review','A06':'A06',END:END})
+            graph.add_edge('A06',END)
             yield graph.compile(checkpointer=saver)
+
+    def publication(self,state):
+        from ontoweave.ontology_publisher import OntologyPublisher
+        try:
+            report=OntologyPublisher(self.root).publish(state['thread_id'])
+        except Exception as exc:
+            self.store.set_status(state['thread_id'],'Failed')
+            DiscoveryStore(self.root,state['run_id'],'A01').event('status',status='Failed',phase='publication',error_type=type(exc).__name__)
+            raise
+        self.store.set_status(state['thread_id'],'Completed')
+        DiscoveryStore(self.root,state['run_id'],'A01').event('status',status='Completed',phase='publication')
+        return dict(ontology_version=report['version'],graph_version=report['version'],publication_status='Completed',publication_requested=False,
+            agents={'A06':dict(run_id=state['run_id'],agent_id='A06',status='Completed',result_ref='publications.sqlite3/'+report['version'])})
 
     @staticmethod
     def config(thread):return dict(configurable={'thread_id':thread},recursion_limit=30,max_concurrency=3)
