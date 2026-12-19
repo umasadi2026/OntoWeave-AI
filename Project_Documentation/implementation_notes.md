@@ -410,3 +410,39 @@ Stage 4 document-link execution verification complete: **86 offline regression t
 ## Human-authorized document linkage publication completed
 
 Uma separately authorized exact manifest `document_link_manifest:e4d6caf53842118325302dc17ba3889086116df84af7b0f0633c6436b1cca5ac`. Guarded publication and activation succeeded. Active graph version: `publication:fd7821bebf3d518613cb69da83383b6aff5dda54fb9bc8fbdfca30e82eae1c15`; verified active version nodes/relationships: 1,554 / 3,972, plus one shared application control node. All ten approved EOB-to-claim associations matched the exact authorized pairs, contract approval and evidence IDs. The previous 1,553-node / 3,962-relationship version remains intact. Across retained versions the application has 3,108 nodes including control and 7,934 relationships. The new vector index is ONLINE and actual active-version retrieval passed using cached vectors; the embedding ledger is unchanged at two requests / 2,489 tokens / $0.00004978 cumulative. Additional API cost: $0.00. No remaining publication blockers, no Stage 5, no commit/push. Detailed verification: `runtime/document_link_publication_verification.json`; persisted authorization and execution receipt retained. The immutable dry-run manifest intentionally retains its original preparation status; the execution audit and this verification record establish completion.
+
+
+## Stage 5 ? A07 GraphRAG Intelligence and WF02 ready for review
+
+Implemented UI-independent A07 services and persistent LangGraph WF02 question answering:
+strict dynamic ontology-based plans, read-only parameterized graph tools, verified document
+vector retrieval, source-record-grain Decimal calculations, original evidence citations,
+quarantined invalid interpretations/clarification, usage/event/retrieval storage and CLI
+ask/show/resume. No new agents/frameworks, dependencies or Streamlit code were added.
+
+Final tests: **110 passed / 0 failed** (86 existing + 24 Stage 5 offline tests);
+**5/5 actual live smoke categories passed** (structured, documents, cross-system,
+financial, unanswerable). Actual financial outputs: 106850.00 claim-header charges
+from 100 records; 47420.00 reported remittance payments from 90 records, independently
+verified against original raw fields. These reports do not establish bank receipts.
+Actual vector retrieval, citation/page validation and completed-question CLI restart/resume passed.
+
+Protection checks: all 14 source files still match ZIP and HEAD bytes, 18 protected
+file hashes unchanged, both retained Neo4j version hashes unchanged, zero graph writes.
+The active graph remains publication:fd7821bebf3d518613cb69da83383b6aff5dda54fb9bc8fbdfca30e82eae1c15.
+Trusted registry data and original metadata were not modified by A07.
+
+Completed request usage: 101379 input / 1039 output tokens; 10 chat requests and one
+query embedding completed. Known-usage cost estimate: **$0.04221096**. Two sandbox
+connection failures have unknown actual charges; explicit operator review retained
+their full **$0.0468952** reservations. Conservative combined charge ceiling:
+**$0.08910616**, below $0.50. Provider billing reconciliation remains an accounting
+follow-up, not a hidden zero-charge assumption. All attempts/reviews remain auditable.
+
+No technical implementation blockers remain for Stage 6 UI integration upon explicit
+user approval. Model interpretation and bounded scope limitations are documented;
+private business acceptance/Stage 7 evaluation has not been performed.
+Detailed report: `runtime/stage5_review.md`; smoke results, final protection verification,
+per-question artifacts/checkpoints and usage ledger are under runtime and Git-ignored.
+No commit, push or Stage 6 work occurred. Suggested commit:
+`Implement A07 guarded GraphRAG and persistent WF02 question answering`.
