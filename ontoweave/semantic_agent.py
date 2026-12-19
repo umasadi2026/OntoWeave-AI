@@ -258,7 +258,7 @@ class SemanticAgent:
                 evidence_ids=[e['evidence_id'] for e in evidence],confidence_rationale='Unapproved semantic proposal; '+item.uncertainty))
         for item in plan.relations:
             evidence=context.citations(item)
-            self.store.repo.put(RelationshipCandidate(run_id=self.run_id,relationship_id=stable_id('RelationshipCandidate','A05',item.model_dump()),
+            self.store.repo.put(RelationshipCandidate(run_id=self.run_id,relationship_id=stable_id('RelationshipCandidate','A05',item.model_dump(),concept_ids[item.from_concept],concept_ids[item.to_concept]),
                 from_reference=concept_ids[item.from_concept],to_reference=concept_ids[item.to_concept],relationship_type=item.name,
                 cardinality=item.cardinality,discovery_method='A05_declarative_plan',evidence_ids=[e['evidence_id'] for e in evidence],
                 confidence_rationale='Unapproved semantic relationship; '+item.uncertainty))

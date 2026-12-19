@@ -329,3 +329,14 @@ Stage 3 actual API usage totals 293,170 input / 54,978 output tokens over 19 req
 including eight rejected A05 responses, estimated conservatively at $0.2052328.
 No charges are unresolved. Do not advance to Stage 4 until review and explicit
 user approval; no further calls were made after the successful live interrupt.
+
+The subsequent offline semantic coverage review created unapproved version 3
+using existing eligible event relationships and original document/record evidence.
+See runtime/semantic_review.md for actual bridge, document links, identity conflict,
+optionality and grain checks. No business/source mappings were hardcoded into the
+application. One defect was exposed during revised-candidate persistence: A05
+relationship IDs depended on relation content but omitted changed concept endpoint
+versions, causing an immutable-record collision. IDs now include the actual
+from/to concept IDs. A synthetic regression verifies both versions remain immutable
+and repeat persistence is idempotent. Full regression: 59 passed in 139.003 seconds.
+The current proposal remains at human review; all trusted registries remain empty.

@@ -5,7 +5,7 @@
 | 0 | Approved by user | Read-only inspection and implementation plan reviewed |
 | 1 | Approved, committed and pushed by user | Offline foundation, preserved runtime sources, TS01 persistence and empty registries |
 | 2 | Approved, committed and pushed by user | Stage 2 remediation and evidence validation; baseline commit `5887e95` |
-| 3 | Implemented and remediated; awaiting user review | Version 2 human-review interrupt; zero citation blockers, two quarantined claims; no knowledge approved |
+| 3 | Implemented; semantic coverage reviewed offline, awaiting user review | Version 3 human-review interrupt; export bridge and ten EOB claim links proposed; identity conflict retained; no knowledge approved |
 | 4–7 | Not started | Require subsequent stage approval |
 
 ## Stage 1 checkpoint — 18 December 2026
@@ -331,3 +331,55 @@ Recommendation: **ready for Stage 4 implementation only after explicit user
 approval**. Publication still requires human knowledge approval of the exact
 current plan. Two quarantined business claims, partial mapping coverage and normal
 semantic/prose review remain disclosed limitations, not automatically approved facts.
+
+## Stage 3 semantic coverage review — current version 3
+
+Used existing persisted discovery evidence only; no further API calls or source
+scans. The scoped VST_EXPORT bridge was recovered from eligible measured candidates:
+100 audit records link 100 clinical visits to 100 billing claims, with all 100
+service dates agreeing. Clinical patient associations can follow the original
+patient/visit key and this event path. No direct visit/billing key equality was
+invented.
+
+All ten document-content claim identifiers match unique observed billing keys.
+Their dates, billed amounts, clinical birth dates and names agree (names after an
+explicit comparison-only comma/whitespace/casefold transformation). These are
+qualified correspondence candidates, not automatically approved person identity.
+Nine additional document claim-ID mappings extend coverage to all ten EOBs.
+
+Identity remains qualified: 50 clinical patients correspond to 49 account
+references. AC6397 is shared by P049 and P050 (C448/C449); do not merge those people
+or use account reference alone as a patient identity key. Ownership/reason is unknown.
+Formal entity-association merges remain empty. First-class document relationship
+publication requires an explicitly reviewed declarative contract, not prose joins.
+
+Measured optionality: claim to remittance is 0..1 with ten unmatched claims;
+claim headers and visits have 1..2 line/service children. Financial checks confirm
+100 header/line reconciliations and a unique observed (claim_no, ln_num) line key.
+Naive line joins inflate reported charges from 106850.00 to 131050.00 and reported
+payments from 47420.00 to 59780.00. Six structured financial mappings now propose
+the existing validated decimal parser; unknown amounts remain unknown.
+
+Unsupported absence/linkage claims were removed from active descriptions and
+limitations, preserving originals in history. The unsupported cross-document
+date-format claim ex6 was also quarantined; ex2/ex5 remain quarantined. Source
+provenance was narrowed to actual mapped assets rather than unrelated citations.
+
+Current unapproved version 3 has nine concepts, 62 mappings, 11 relationships,
+three rules, eight findings, four active exceptions and 11 limitations. Hash:
+`proposal:4876f31b8c26ebfad83b9f804a1591942b9f3022845032633fe8c86e4534f41b`.
+It is paused at human review with zero source-scope blockers. Registries, human
+decisions and approved bindings remain empty; substantive semantic review is required.
+
+Fixed an immutable relationship-ID collision exposed by changed concept endpoint
+versions: A05 relationship IDs now include both endpoint IDs. New regression proves
+original records, endpoint versions and idempotence. Targeted test: one passed in
+2.397 seconds; final full regression: **59 passed, zero failures/errors, 139.003
+seconds**. Existing 3,838 metadata payloads remain unchanged; new candidates/history
+were appended. SQLite integrity and foreign-key checks passed.
+
+Complete results and source witnesses: `runtime/semantic_review.md` and
+`runtime/semantic_coverage_measurements.json`. Current review packet:
+`runtime/reviews/wf-stage3-live-review_v3_review.json`. Additional API cost $0.00;
+Stage 3 estimate remains $0.2052328 / 19 requests. No private QA, automatic knowledge
+approval, Neo4j publication, commit/push or Stage 4 work occurred.

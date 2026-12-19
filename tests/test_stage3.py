@@ -75,6 +75,23 @@ class Stage3Tests(unittest.TestCase):
 
     def workflow(self):return DiscoveryWorkflow(self.root,branch_runner=self.branches,semantic_runner=self.semantic)
 
+    def test_semantic_relationship_revision_preserves_changed_endpoint_versions(self):
+        flow=self.workflow();flow.start('test_endpoint_revision')
+        packet=flow.store.proposal('test_endpoint_revision');context=flow.store.context('test_endpoint_revision',packet)
+        agent=SemanticAgent(self.root,context.run_id)
+        with connect(agent.store.repo.path) as db:
+            before=dict(db.execute('SELECT record_id,payload FROM records WHERE run_id=?',(context.run_id,)))
+        revised=packet['plan'].model_copy(deep=True);revised.concepts[0].definition='Revised synthetic concept provenance'
+        agent.persist_candidates(context.validate(revised),context)
+        with connect(agent.store.repo.path) as db:
+            after=dict(db.execute('SELECT record_id,payload FROM records WHERE run_id=?',(context.run_id,)))
+            rels=[json.loads(payload) for key,payload in after.items() if key.startswith('RelationshipCandidate:') and json.loads(payload)['discovery_method']=='A05_declarative_plan']
+        self.assertTrue(all(after[key]==value for key,value in before.items()))
+        self.assertEqual(len(rels),2);self.assertEqual(len({(r['from_reference'],r['to_reference']) for r in rels}),2)
+        agent.persist_candidates(revised,context)
+        with connect(agent.store.repo.path) as db:
+            self.assertEqual(after,dict(db.execute('SELECT record_id,payload FROM records WHERE run_id=?',(context.run_id,))))
+
     def scope_fixture(self):
         from ontoweave.semantic_models import PlanException
         def semantic(context):
