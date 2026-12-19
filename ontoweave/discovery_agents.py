@@ -100,7 +100,7 @@ def normalize(raw, kind):
 
 
 class DiscoveryAgent:
-    def __init__(self, root: Path, run_id: str, agent_id: str):
+    def __init__(self, root: Path, run_id: str, agent_id: str, defer_validation=False):
         if agent_id not in ROLES: raise ValueError('Only A02, A03 and A04 are available in Stage 2')
         self.root,self.run_id,self.agent_id=root.resolve(),run_id,agent_id
         self.store=DiscoveryStore(self.root,run_id,agent_id)
@@ -109,6 +109,7 @@ class DiscoveryAgent:
         self.pages=[]
         self.exposed=set()
         self.tools=[]
+        self.defer_validation=defer_validation
 
     def expose(self,value):
         text=compact(value)
@@ -251,8 +252,9 @@ class DiscoveryAgent:
                 db.execute('INSERT INTO agent_result_revisions VALUES (?,?,?,?)',
                     (self.run_id,self.agent_id,1 if not latest else latest[0]+1,result.model_dump_json()))
             db.execute('INSERT OR IGNORE INTO agent_results VALUES (?,?,?)',(self.run_id,self.agent_id,result.model_dump_json()))
-        from ontoweave.discovery_governance import DiscoveryGovernance
-        DiscoveryGovernance(self.root).reconcile(self.run_id)
+        if not self.defer_validation:
+            from ontoweave.discovery_governance import DiscoveryGovernance
+            DiscoveryGovernance(self.root).reconcile(self.run_id)
 
     def accept_valid_items(self, result):
         """Quarantine unsupported items; never repair quotes or invent evidence."""

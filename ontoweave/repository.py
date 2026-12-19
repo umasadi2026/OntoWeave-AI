@@ -15,7 +15,7 @@ REGISTRIES = ("golden_entities", "trusted_semantics", "validated_findings")
 
 @contextmanager
 def connect(path):
-    connection = sqlite3.connect(path)
+    connection = sqlite3.connect(path, timeout=30)
     try:
         connection.execute("PRAGMA foreign_keys=ON")
         with connection:
@@ -95,6 +95,22 @@ class Repository:
         if row is None:
             raise KeyError(record_id)
         return MODELS[row[0]][0].model_validate_json(row[1])
+
+    def ensure_asset(self, record: SourceAsset):
+        """Atomically share physical observations across independent discovery branches."""
+        with connect(self.path) as db:
+            db.execute('BEGIN IMMEDIATE')
+            old = db.execute('SELECT payload FROM records WHERE run_id=? AND record_id=?',
+                             (record.run_id,record.asset_id)).fetchone()
+            if old:
+                existing = SourceAsset.model_validate_json(old[0])
+                expected = record.model_dump(exclude={'discovery_timestamp'})
+                if existing.model_dump(exclude={'discovery_timestamp'}) != expected:
+                    raise ValueError('Conflicting source asset observation')
+                return existing
+            db.execute('INSERT INTO records VALUES (?,?,?,?)',
+                       (record.run_id,record.asset_id,'SourceAsset',record.model_dump_json()))
+            return record
 
 
 def initialize_registries(path: Path):

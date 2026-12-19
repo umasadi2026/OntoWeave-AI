@@ -19,9 +19,14 @@ class BudgetStop(RuntimeError):
 
 
 class Budget:
-    def __init__(self, path, target='0.50'):
+    def __init__(self, path, target='0.50', *, allow_parallel=False, label='Stage 2', price_checked=PRICE_CHECKED, max_input=64000):
         self.path = path
         self.target = Decimal(str(target))
+        self.allow_parallel, self.label = allow_parallel, label
+        self.price_checked=price_checked
+        if not 8192<=max_input<=100000:raise ValueError('Input reservation bound must be 8192..100000')
+        self.max_input=max_input
+        path.parent.mkdir(parents=True,exist_ok=True)
         if not 0 < self.target <= Decimal('0.50'):
             raise ValueError('Stage 2 target must be positive and at most $0.50')
         with connect(path) as db:
@@ -38,8 +43,8 @@ class Budget:
                        model=MODEL, max_output=max_output, prompt_version='stage2-v1')
         serialized = json.dumps(request, ensure_ascii=False, sort_keys=True)
         upper_input = len(serialized.encode()) + 8192
-        if upper_input > 64000:
-            raise BudgetStop('Input byte/token reservation exceeds 64000 limit; narrow the request')
+        if upper_input > self.max_input:
+            raise BudgetStop('Input byte/token reservation exceeds configured limit; narrow the request')
         reserved = upper_input*INPUT_RATE + max_output*OUTPUT_RATE
         key = hashlib.sha256(serialized.encode()).hexdigest()
         request_id = str(uuid4())
@@ -51,11 +56,11 @@ class Budget:
                 cached_response = AIMessage.model_validate_json(cached[0])
             else:
                 rows=db.execute('SELECT state,reserved_usd,actual_usd FROM api_requests').fetchall()
-                if any(r[0] in ('pending','unknown') for r in rows):
+                if any(r[0]=='unknown' or (r[0]=='pending' and not self.allow_parallel) for r in rows):
                     raise BudgetStop('Unresolved API request cost; reconcile before further paid calls')
                 spent=sum((Decimal(r[2] if r[2] is not None else r[1]) for r in rows),Decimal(0))
                 if spent+reserved > self.target:
-                    raise BudgetStop('Stage 2 cumulative estimated spending target would be exceeded')
+                    raise BudgetStop(self.label+' cumulative estimated spending target would be exceeded')
                 db.execute('INSERT INTO api_requests VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                     (request_id,store.run_id,store.agent_id,key,'pending',str(reserved),None,None,None,now(),None))
         if cached_response is not None:
@@ -91,4 +96,4 @@ class Budget:
         return dict(requests=len(rows), input_tokens=sum(r[2] or 0 for r in rows),
             output_tokens=sum(r[3] or 0 for r in rows),
             estimated_usd=str(sum((Decimal(r[4] or r[5]) for r in rows),Decimal(0))),
-            unresolved=sum(r[1]!='completed' for r in rows),price_source=PRICE_URL,price_checked=PRICE_CHECKED)
+            unresolved=sum(r[1]!='completed' for r in rows),price_source=PRICE_URL,price_checked=self.price_checked)

@@ -4,7 +4,9 @@
 | --- | --- | --- |
 | 0 | Approved by user | Read-only inspection and implementation plan reviewed |
 | 1 | Approved, committed and pushed by user | Offline foundation, preserved runtime sources, TS01 persistence and empty registries |
-| 2–7 | Not started | Require subsequent stage approval |
+| 2 | Approved, committed and pushed by user | Stage 2 remediation and evidence validation; baseline commit `5887e95` |
+| 3 | Implemented and remediated; awaiting user review | Version 2 human-review interrupt; zero citation blockers, two quarantined claims; no knowledge approved |
+| 4–7 | Not started | Require subsequent stage approval |
 
 ## Stage 1 checkpoint — 18 December 2026
 
@@ -207,3 +209,125 @@ the eligibility boundary. Stage 3, registry approval and publication have not be
 Proposed commit: `Remediate Stage 2 validation and discovery lifecycle`
 
 No commit or push performed.
+
+## Stage 3 checkpoint — 19 December 2026
+
+Implemented only A01 supervision, parallel LangGraph A02/A03/A04 convergence, A05
+declarative inference/validation, persistent SQLite checkpoints, CLI human
+approve/correct/reject, immutable review versions and the three approval-gated
+Trusted Knowledge Registries. Sources remain read-only and original bytes preserved.
+No A06/A07, Neo4j publication, embeddings or Stage 4 work was performed.
+
+Actual live workflow `wf-stage3-live-review`, run
+`run:d900843e-8726-49bd-8493-27b798099c42`, reached a real durable `human_review`
+interrupt. Fresh CLI processes restored the same version 1/hash and interrupt.
+Resume without a human decision was refused as expected. Synthetic integration
+tests exercised approval, correction/re-interruption, rejection and restart/resume;
+the implementation agent did not approve live knowledge.
+
+A02/A03/A04 completed concurrently against actual registered sources. A05's final
+proposal has nine concepts, 53 mappings (41 structured fields and 12 document
+attributes), nine measured relationships, six exceptions and eight limitations.
+No entity associations, rules or findings were manufactured. Document mappings
+cover EOB_C301.pdf only; the plan is explicitly partial. Source evidence contains
+all ten PDF pages and 119 validated document attributes.
+
+Eight earlier A05 responses were rejected; their original outputs and costs remain
+audited. Runtime source-reference selectors, measured cardinalities, physical
+bindings and supported-transform feedback corrected representation defects without
+weakening validators or supplying canned business knowledge. Only failed A05 tasks
+were retried; completed discovery branches did not rerun.
+
+The live proposal still has **four source-scope citation blockers** (ex2–ex5):
+exception narratives about encounter/claim/remittance cite provider evidence.
+They are preserved for human correction/rejection and cannot be approved through
+the service or registry application. Further prose entailment/semantic review is
+still necessary, including ex6's broader formatting claim. No automatic repair or
+approval occurred. Golden Entity / Trusted Semantic / Validated Findings remain
+**0 / 0 / 0**; human decisions and approved plan bindings both remain zero.
+
+Final full regression execution: **56 passed, zero failures/errors, 157.142 seconds**,
+using `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v`. The suite
+includes the original 42 regression tests and 14 Stage 3 tests. It covers parallel
+barriers, durable review/resume, exact reviewed-version registry bindings, forged/
+stale decisions, valid corrections, source changes, latest-version reuse, original
+record identities, bounded usage and source-scope approval blocking. No hidden
+business acceptance or graph application acceptance was run.
+
+Actual Stage 3 API usage: **19 requests, 293,170 input and 54,978 output tokens**;
+additional conservative estimate **$0.2052328**, below the enforced $0.50 target.
+All charges are known; no requests remain pending/unknown. This includes every
+rejected A05 attempt. Historical Stage 2 remains $0.0440844; combined estimate is
+$0.2493172. No LLM calls occurred after the successful review checkpoint.
+
+Integrity: all 14 working files and HEAD blobs equal the original ZIP bytes;
+all 1,879 records and 12 API rows from the historical pre-remediation backup are
+unchanged. SQLite integrity/foreign-key checks passed. Runtime databases and
+credentials remain ignored and unstaged; no private QA was accessed.
+
+Added only the SQLite LangGraph checkpoint adapter and its two required transitive
+dependencies; requirements.txt records installed versions. Detailed file inventory,
+actual evidence IDs/locators, test execution, costs, limits and review commands:
+`runtime/stage3_review.md`. Runtime is ignored by Git; the report is saved locally.
+
+Recommendation: **not ready to advance to Stage 4 yet**. Review/correct or reject
+the blocked live proposal and obtain explicit stage approval first. Technical
+components and the persisted review checkpoint are implemented; no live business
+knowledge is approved.
+
+Proposed commit: `Implement Stage 3 supervised discovery and human-reviewed semantic plans`
+
+No commit or push performed. Stopped within Stage 3.
+
+## Focused Stage 3 remediation — current checkpoint
+
+Resolved the four exception citation scope mismatches offline:
+
+- **ex3 corrected:** actual complete-scan remittance profiles for allowed_amt,
+  pat_resp and cntr_adj each show 17 missing values among 90 rows. References now
+  cite those original measurements; the narrative was not rewritten.
+- **ex4 corrected:** original remittance patient-responsibility profile plus the
+  exact EOB_C301.pdf page 1 collection disclaimer support the reporting qualifier.
+  No collection/receipt or non-collection claim was manufactured.
+- **ex2 quarantined:** observed structural links do not prove the composite
+  negative claim that no other direct encounter/claim link exists.
+- **ex5 quarantined:** two observed disposition codes do not prove absence of a
+  payer master or detailed adjudication code sets. The code measurement remains.
+
+Original version 1, original MT01–MT06 payloads, citations and checkpoint history
+remain preserved. Append-only technical remediation records capture original and
+replacement citations, quarantine reasons, actor, time and both proposal hashes.
+No human review was impersonated. The current review packet exposes quarantine
+separately from the eligible proposal and annotates the original historical issues.
+
+Current proposal **version 2**, hash
+`proposal:6ca35971ab422cc82b66e1c9ab0a7a8d37323b5946e2dd2601f948db8927d70c`,
+has **zero approval blockers** and two visible quarantined findings. A new persisted
+`human_review` interrupt was verified in fresh CLI processes; `resume` without a
+human decision still refuses execution. The original run/snapshot, completed
+agent results, nine concepts, 53 mappings, nine relationships and eight limitations
+are unchanged. Four exceptions remain active, two are quarantined for review.
+Human decisions, approved bindings and all three trusted registries remain zero.
+
+Offline baseline regression: **56 passed**, zero failures/errors, **138.975 seconds**.
+Focused new tests: **2 passed**, zero failures/errors, **7.724 seconds**. Final full
+regression: **58 passed**, zero failures/errors, **153.194 seconds**, using
+`.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v`.
+Tests cover immutable audit,
+invalid-citation rollback, checkpoint rebinding/restart, stale-version refusal,
+replay idempotence and recovery after a revision commit before checkpoint update.
+
+Additional API calls/tokens/cost: **0 / 0 / $0.00**. Stage 3 totals remain 19
+requests and estimated $0.2052328; no charges are unresolved. No dependencies were
+added, no source bytes changed, no private QA was accessed, and no Neo4j work,
+commit, push or Stage 4 implementation occurred. Metadata/API/source hash checks
+and SQLite integrity/foreign-key checks passed.
+
+Updated complete report: `runtime/stage3_review.md`; current evidence review:
+`runtime/reviews/wf-stage3-live-review_v2_review.json`. The original report and
+pre-remediation metadata/checkpoint backups remain available under runtime.
+
+Recommendation: **ready for Stage 4 implementation only after explicit user
+approval**. Publication still requires human knowledge approval of the exact
+current plan. Two quarantined business claims, partial mapping coverage and normal
+semantic/prose review remain disclosed limitations, not automatically approved facts.

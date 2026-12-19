@@ -246,3 +246,86 @@ tests and final 42 tests passed; final runtime 92.709 seconds. Raw 1,879 origina
 record payloads, API ledger, 14 source assets and HEAD blobs were verified unchanged.
 Current state, evidence examples, remaining uncertainty and verification commands
 are in the updated discovery review/build progress and ignored remediation summary.
+
+## Stage 3 orchestration and semantic review — 19 December 2026
+
+Implemented on approved commit `5887e95`. `discovery_graph.py` provides deterministic
+A01 supervision, actual three-way LangGraph A02/A03/A04 fan-out and a barrier before
+A05. Branch state contains durable references and statuses, not copies of the source
+corpus. SQLite asset insertion is atomic across branches; only A02 owns MT02 records.
+Governance reconciliation runs after discovery convergence. Missing/failed branches
+stop semantic inference. Production runners always invoke the existing LangChain
+discovery agents; dependency-injected runners are restricted to synthetic tests.
+
+`semantic_models.py` defines the public declarative plan. `semantic_agent.py`
+consumes eligible discovery candidates, measured observations, current exceptions,
+the minimal business briefing and valid previously approved registry records.
+Unresolved conflicts remain review context rather than eligible mappings.
+`semantic_wire.py` builds finite citation choices and physical binding selectors
+from actual runtime metadata: source column addresses and validated document
+attributes. Selecting a binding does not approve a business mapping. Model-inferred
+concepts, property names, concept assignments and relationship meanings remain
+unapproved interpretations. Trusted code resolves original citations and measured
+cardinality; the full public-plan validator still checks source membership,
+relationship direction, transforms, original row identity and measurement proofs.
+Document mapping selectors consume an existing normalized candidate without
+recasting it; their validated type and identity transform are compiled directly.
+Structured bindings expose actual samples and deterministically supported parsers.
+No canned plan, predefined business ontology or executable model code is used.
+
+Each A05 invocation permits at most two structured attempts, 11,000 output tokens
+per attempt and zero transport retries. Failed responses remain in the usage audit.
+The Stage 3 budget uses a separate durable ledger with a cumulative $0.50 ceiling,
+atomic reservations including in-flight parallel requests, conservative input-byte
+limits (100,000 including framing allowance), and a stop on unknown API cost.
+`retry --live` is an explicit operator action for the saved failed task; it does not
+repeat completed discovery branches. CLI inspection and human review use no LLM.
+
+`workflow_store.py` stores immutable proposal versions and hashes, human decisions,
+application receipts and approved registry bindings. `SqliteSaver` persists real
+LangGraph interrupts in `runtime/checkpoints.sqlite3`. Corrections create a new
+version and interrupt again; they are never implicit approvals. Approvals bind the
+exact reviewed hash and source snapshot. A forged/stale decision, changed source,
+nonexistent mapping or unsupported relationship fails validation. Rejection writes
+no trusted knowledge. Resume is idempotent after a recorded applied decision.
+
+`trusted_registry.py` writes the existing three logical registry tables only after
+an explicit persisted approval. Stable IDs are assigned during approval, original
+source/evidence references and approver/time retained, and unchanged approved
+content reused without duplication. Both measured endpoints are fingerprint
+dependencies; changed supporting sources mark affected records `needs_review` with
+an audit event. Approval and exact-plan registry bindings share an attached-SQLite
+transaction. Golden entities require original cross-source record locators and a
+validated unique measured match; structural overlap alone is insufficient.
+Canonical mapping, relationship and rule references resolve to actual assigned
+registry IDs. Mapping identity includes its owning concept; relationship identity
+includes its directed endpoints, preventing collisions between distinct proposals
+on the same physical sources.
+Reuse selects only the latest approved version and never falls back to an older
+version when the latest needs review. Historical versions remain auditable.
+Review packets separately expose `approval_blockers`: an exception whose evidence
+does not support its affected source scope may be inspected at the checkpoint but
+cannot be approved. Both CLI/service submission and registry application enforce
+this gate. Human correction creates another immutable version for fresh review;
+the application never silently rewrites an agent's narrative or source citations.
+
+Added only `langgraph-checkpoint-sqlite==3.2.0` and its required transitive packages
+`aiosqlite==0.22.1` and `sqlite-vec==0.1.9` to the dependency snapshot. The latter is
+unused here; embeddings/vector indexing remain outside Stage 3. No A06/A07, Neo4j
+connection/publication, Streamlit integration or Stage 4 implementation was added.
+
+Regression command: `.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v`.
+The repository-root connectivity scripts are not offline tests and are deliberately
+not collected. Final execution details, live checkpoint, spending, review commands,
+evidence examples and limitations are recorded in `runtime/stage3_review.md`.
+
+Final Stage 3 regression: 56 tests passed, zero failures/errors, 157.142 seconds.
+The real workflow is paused at version 1 of `wf-stage3-live-review`; fresh-process
+status/show restore the same interrupt. It is not approved: ex2–ex5 contain four
+source-scope citation blockers requiring human correction/rejection. The live plan
+is partial (41 structured-field and 12 single-document attribute mappings).
+All three registries remain empty; no human decisions have been recorded.
+Stage 3 actual API usage totals 293,170 input / 54,978 output tokens over 19 requests,
+including eight rejected A05 responses, estimated conservatively at $0.2052328.
+No charges are unresolved. Do not advance to Stage 4 until review and explicit
+user approval; no further calls were made after the successful live interrupt.

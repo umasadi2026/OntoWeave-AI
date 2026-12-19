@@ -130,6 +130,10 @@ class DiscoveryGovernance:
                 continue
             model = RelationshipCandidate if key.startswith('RelationshipCandidate:') else SemanticCandidate
             record = model.model_validate(payload)
+            if isinstance(record,SemanticCandidate) and record.candidate_type!='document_extracted_attribute':
+                continue  # A05 plan proposals use their own immutable validation/review boundary.
+            if isinstance(record,RelationshipCandidate) and record.discovery_method=='A05_declarative_plan':
+                continue
             try:
                 if record.status != 'proposed':
                     raise InvalidDiscovery('Rejected proposal')

@@ -108,12 +108,13 @@ class StructuredTools:
             constraints=[]
             if column.get('pk'): constraints.append('declared_primary_key_position:'+str(column['pk']))
             if column.get('notnull'): constraints.append('declared_not_null')
-            self.store.repo.put(AttributeMetadata(run_id=self.store.run_id,
-                attribute_id=stable_id('AttributeMetadata',asset.asset_id,field), asset_id=asset.asset_id,
-                original_field_name=field, declared_type=column.get('type'), inferred_type=stats['inferred_type'],
-                nullable=(not bool(column['notnull'])) if column.get('notnull') is not None else None,
-                declared_constraints=constraints, profile_statistics=stats,
-                evidence_ids=[self.store.evidence[tag].evidence_id, self.store.evidence[schema_tag].evidence_id]))
+            if self.store.agent_id=='A02':
+                self.store.repo.put(AttributeMetadata(run_id=self.store.run_id,
+                    attribute_id=stable_id('AttributeMetadata',asset.asset_id,field), asset_id=asset.asset_id,
+                    original_field_name=field, declared_type=column.get('type'), inferred_type=stats['inferred_type'],
+                    nullable=(not bool(column['notnull'])) if column.get('notnull') is not None else None,
+                    declared_constraints=constraints, profile_statistics=stats,
+                    evidence_ids=[self.store.evidence[tag].evidence_id, self.store.evidence[schema_tag].evidence_id]))
         self.datasets[key]=dict(asset=asset, schema=schema, rows=rows, profiles=profiles,
             schema_tag=schema_tag, row_tags=row_tags, schema_locator=schema_locator)
 

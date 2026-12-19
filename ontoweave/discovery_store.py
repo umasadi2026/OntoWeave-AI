@@ -34,14 +34,7 @@ class DiscoveryStore:
             asset_id=stable_id('SourceAsset', source_id, path, fingerprint, key),
             source_id=source_id, physical_name=key, physical_type=physical_type,
             source_location=path, fingerprint=fingerprint, record_count=count)
-        try:
-            existing=self.repo.get(self.run_id,record.asset_id)
-        except KeyError:
-            self.repo.put(record)
-        else:
-            if existing.source_location!=record.source_location or existing.fingerprint!=record.fingerprint:
-                raise ValueError('Asset identity conflict')
-            record=existing
+        record=self.repo.ensure_asset(record)
         self.refs[key] = record.asset_id
         return record
 
