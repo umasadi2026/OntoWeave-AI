@@ -2,6 +2,7 @@
 from collections import defaultdict
 from pathlib import PurePosixPath
 import json
+from html import escape
 import streamlit as st
 from ontoweave.answer_presentation import present_answer,refs
 
@@ -15,7 +16,7 @@ def render_business_answer(answer,context,events,svc,evidence_renderer):
             if view['kind'] in ('planning_error','unavailable'):st.error(view['lead'])
             elif view['kind']=='clarification':st.warning(view['lead'])
             else:
-                st.caption('Answer based on verified source evidence')
+                st.caption('Saved response / inspect the evidence, scope and limitations')
                 st.write(view['lead'])
                 if view['scope']:st.caption(' · '.join(view['scope']))
                 for start in range(0,min(len(view['metrics']),6),3):
@@ -59,11 +60,12 @@ def render_business_answer(answer,context,events,svc,evidence_renderer):
                             cols[1].metric(connection['target_name']+' records linked',connection['target_records'])
                             cols[2].metric('Observed connection paths',connection['paths'])
                 for quote in view['excerpts'][:3]:
-                    st.caption('Original source wording '+refs(quote['source_refs']))
-                    st.text(quote['text']+(' …' if quote['truncated'] else ''))
+                    with st.container(border=True):
+                        st.caption('Original source wording '+refs(quote['source_refs']))
+                        st.text(quote['text']+(' …' if quote['truncated'] else ''))
                 if view['notes']:
                     st.subheader('What to keep in mind')
-                    for note in view['notes']:st.caption(note)
+                    for note in view['notes']:st.info(note)
             with st.expander('Scope and all limitations'):
                 st.write('This is the approved snapshot saved with this answer.')
                 st.write(answer.get('limitations',[]))
@@ -76,8 +78,10 @@ def render_business_answer(answer,context,events,svc,evidence_renderer):
     with right:
         with st.container(border=True):
             st.subheader('Sources')
+            st.caption(str(len(view['sources']))+' source references in this saved execution. Open a source to inspect its original evidence.')
             if not view['sources']:st.caption('No supporting source evidence is available for this answer.')
-            for source in view['sources'][:8]:st.caption(f"[{source['number']}] {source['label']}")
+            for source in view['sources'][:8]:
+                st.markdown('<div class="ow-source-reference">['+str(source['number'])+'] '+escape(source['label'])+'</div>',unsafe_allow_html=True)
             if len(view['sources'])>8:
                 with st.expander('All source references'):
                     for source in view['sources'][8:]:st.caption(f"[{source['number']}] {source['label']}")

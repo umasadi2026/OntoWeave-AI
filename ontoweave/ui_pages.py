@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 import pandas as pd
 import streamlit as st
-from ontoweave.ui_style import header,metrics,details_id
+from ontoweave.ui_style import header,metrics,details_id,source_card,context_banner,graph_legend,icon
 from ontoweave.ui_service import UIService,GROUPS,AGENTS,candidate_label
 from ontoweave.ui_answers import render_business_answer
 from ontoweave.ui_graph_styles import DOMAINS,SHAPE_LABELS,explorer_styles,explorer_layout
@@ -13,6 +13,17 @@ from ontoweave.ui_workflow import workflow_diagram
 
 ROOT=Path(__file__).resolve().parents[1]
 WORKSPACES=['Source Ecosystem','Agent Discovery Center','Ontology Studio','Knowledge Graph Explorer','Ask Enterprise AI']
+
+
+AGENT_RESPONSIBILITIES={
+    'A01':'Coordinates discovery branches and preserves the human-review checkpoint.',
+    'A02':'Examines structured schemas, source profiles and evidence-backed relationship candidates.',
+    'A03':'Examines original documents and retains document and page-level source evidence.',
+    'A04':'Examines operational events and preserves their observed context and uncertainty.',
+    'A05':'Converges discovery evidence into semantic proposals for human review.',
+    'A06':'Publishes only approved knowledge through versioned, guarded graph operations.',
+}
+AGENT_SYMBOLS={'A01':'shield','A02':'database','A03':'document','A04':'operations','A05':'spark','A06':'graph'}
 
 
 def service():return UIService(ROOT)
@@ -90,7 +101,9 @@ def sources_page():
             units=f"{len(assets)} tables" if sid=='S01' else f"{len(assets)} files"
             count=sum(a['rows'] or 0 for a in assets)
             summary=f'{count:,} structured rows' if sid!='S03' else 'Page-level source evidence'
-            st.markdown(f'<div class="ow-source"><div class="ow-eyebrow">{sid} · {state}</div><h3>{title}</h3><p>{description}</p><b>{units}</b> · {summary}</div>',unsafe_allow_html=True)
+            source_card(sid,state,title,description,units,summary)
+    st.image(str(ROOT/'assets/ecosystem.svg'),width='stretch')
+    st.caption('Illustrated evidence journey. The inventory and metrics above come from registered source data.')
     st.write('')
     left,right=st.columns([2.7,1.1])
     with left:
@@ -126,6 +139,7 @@ def agents_page():
     svc=service();header('Agent Discovery Center','Inspect genuine discovery activity and its persisted human-review checkpoint.','WF01 · on demand')
     run=choose_run(svc,'agents_run')
     if not run:return
+    context_banner('Saved discovery run', 'Inspect recorded events and the saved checkpoint. Viewing this workspace does not start or replay agents.', 'operations', 'indigo')
     events=svc.events(run['run_id']);proposal=None
     try:proposal=svc.proposal(run['thread_id'])
     except ValueError:pass
@@ -142,6 +156,7 @@ def agents_page():
     with left:
         with st.container(border=True):
             agent=st.selectbox('Inspect agent',list(AGENTS),format_func=lambda a:a+' · '+AGENTS[a])
+            context_banner(agent+' / '+AGENTS[agent], AGENT_RESPONSIBILITIES.get(agent,'Inspect the recorded evidence and activity for this agent.'), AGENT_SYMBOLS.get(agent,'spark'), 'indigo')
             rows=svc.records(run['run_id'],agent)
             tabs=st.tabs(['Findings','Evidence','Exceptions','Activity','Metadata'])
             with tabs[0]:
@@ -349,6 +364,7 @@ def ontology_page():
     concept=concepts[chosen];related=[r for r in relations if chosen in (r['from_concept'],r['to_concept'])]
     with center:
         with st.container(border=True):
+            st.markdown(icon('graph','indigo'),unsafe_allow_html=True)
             st.subheader(concept['name']);st.write(concept['definition'])
             tabs=st.tabs(['Mappings','Relationships','Rules','Evidence'])
             with tabs[0]:
@@ -377,6 +393,7 @@ def ontology_page():
             details_id('Concept / publication identity',dict(concept=concept['id'],version=active['version']))
     with right:
         with st.container(border=True):
+            context_banner('Human governance','Knowledge approval and graph publication are separate decisions. Original evidence remains traceable.','shield','indigo')
             st.subheader('Governance');registry=svc.registry()
             st.write(str(sum(r['status']=='approved' for rows in registry.values() for r in rows))+' approved registry versions')
             st.caption('Approved by '+o['approval']['reviewer'])
@@ -487,6 +504,7 @@ def graph_page():
             from st_link_analysis import st_link_analysis
             from st_link_analysis.component.events import Event
             elements=dict(nodes=[dict(data=dict(id=r['id'],label=domain[r['props']['concept_key']],name=labels[r['id']].replace(' \u00b7 ','\n'),concept=concepts[r['props']['concept_key']]['name']),selected=r['id']==st.session_state['graph_inspect']) for r in rows],edges=[dict(data=dict(id=e['id'],source=e['start'],target=e['end'],label='Approved role',role=next(r['name'].replace('_',' ') for r in relations if r['id']==e['props']['semantic_id']))) for e in links[:200]])
+            graph_legend(DOMAINS,SHAPE_LABELS)
             node_styles,edge_styles=explorer_styles(mode)
             event=st_link_analysis(elements,layout=explorer_layout(mode),node_styles=node_styles,edge_styles=edge_styles,height=650,key='knowledge_graph_'+str(st.session_state.get('graph_reset',0)),events=[Event('inspect_node','tap','node')],node_actions=['expand'])
             if event and event!=st.session_state.get('graph_event'):
@@ -497,12 +515,11 @@ def graph_page():
                     if event.get('action')=='expand':expand(target)
                     st.rerun()
             st.caption('Pan · scroll to zoom · drag a node · click to inspect · double-click to expand. The graph toolbar provides Fit, zoom and layout reset. Expansion is capped at 15 neighbors and 80 displayed entities.')
-            st.markdown(' &nbsp; '.join('<span style="display:inline-block;margin:4px 8px 4px 0;border-left:4px solid '+v[0]+';padding:4px 8px;background:#F6F8FB;color:#14283F;border-radius:4px">'+k+' \u00b7 '+SHAPE_LABELS[k]+'</span>' for k,v in DOMAINS.items()),unsafe_allow_html=True)
     with right:
         with st.container(border=True):
             selected=st.selectbox('Selected node',ids,format_func=lambda k:labels[k],key='graph_inspect')
             row=next(n for n in rows if n['id']==selected);key=row['props']['concept_key']
-            st.subheader(labels[selected]);st.caption('Approved concept' if mode=='Concept graph' else 'Original source-record entity')
+            context_banner(labels[selected], 'Approved concept' if mode=='Concept graph' else 'Original source-record entity', 'graph', 'indigo')
             if mode=='Entity instances':
                 st.dataframe([json.loads(row['props']['values_json'])],hide_index=True,width='stretch');st.caption('Missing values remain unknown; source identities are not merged.')
                 with st.expander('Original values and source provenance'):st.json(json.loads(row['props']['raw_values_json']));st.json(json.loads(row['props']['locator_json']));st.caption(row['props']['identity_status']+' · '+row['props']['financial_grain'])
@@ -520,6 +537,8 @@ def graph_page():
 
 def ask_page():
     svc=service();active=active_info(svc);header('Ask Enterprise AI','Answers grounded in approved knowledge and original sources.','Active approved knowledge' if active else 'Graph unavailable')
+    context_banner('Questions with context','Inspect saved executions below, or submit a new question with explicit budget consent. Source citations do not by themselves establish that an answer is complete or relevant.','spark','indigo')
+    st.markdown('<a class="ow-jump" href="#ow-question-entry">Ask a new question &darr;</a>',unsafe_allow_html=True)
     if '_choose_question' in st.session_state:st.session_state['chosen_question']=st.session_state.pop('_choose_question')
     history=svc.question_history();verified=[q for q in history if q['status']=='Completed']
     if verified:
@@ -527,7 +546,7 @@ def ask_page():
         if st.session_state.get('chosen_question') not in ids:st.session_state['chosen_question']=ids[0]
         qid=st.selectbox('Stored question history',ids,format_func=lambda k:next(q['question'][:125]+' · '+q['created_at'][:16] for q in verified if q['question_id']==k),key='chosen_question')
         answer=svc.question(qid)
-        st.caption('Saved answer · based on its approved source snapshot.')
+        context_banner('Saved execution / '+answer.get('status','Status unavailable'),'This output was saved previously against its approved source snapshot. Viewing it makes no new question request. Inspect its evidence and limitations.','document','indigo')
         if active and answer['graph_version']!=active['version']:st.warning('This saved answer belongs to a historical publication; it is not a fresh answer against the current graph.')
         context=svc.question_presentation_context(qid)
         render_business_answer(answer,context,svc.question_events(qid),svc,evidence_view)
@@ -537,6 +556,8 @@ def ask_page():
     for col,prompt in zip(st.columns(3),prompts):
         if col.button(prompt,key='prompt_'+str(prompts.index(prompt))):st.session_state['draft_question']=prompt;st.rerun()
     budget=svc.budget();st.caption(f"Q&A recorded charge ceiling ${float(budget['ceiling']):.6f} · {budget['uncertain']} uncertain request charges remain fully reserved. A new question requires explicit approval of at most $0.20 additional, within the backend $0.50 cumulative limit.")
+    st.markdown('<div id="ow-question-entry"></div>',unsafe_allow_html=True)
+    st.subheader('Start a new question')
     with st.form('ask_question',clear_on_submit=True):
         question=st.text_area('Ask a business question',value=st.session_state.pop('draft_question',''),placeholder='Ask a question about your enterprise knowledge…',height=85)
         consent=st.checkbox('I authorize this question and its bounded API budget.')

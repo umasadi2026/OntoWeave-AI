@@ -632,3 +632,24 @@ not a claim that fresh natural-language interpretation has been verified.
 
 
 Final offline regression execution: 223 passed / 0 failed, 223.563 seconds; 8 live graph-dependent tests excluded. The 28 focused stabilization tests are included in the 223 total, not additional to it.
+
+
+### Stage 6B - focused enterprise UI polish (2026-12-19)
+
+Enhanced all six screens using the existing Streamlit presentation layer: enterprise
+navy/teal/indigo visual system, Discover. Understand. Connect. hero and capability
+pillars, differentiated actual source cards and static ecosystem illustration,
+agent identities/parallel workflow, concept/governance panels, graph legend/frame
+and selected details, and saved-answer/question/citation/limitations presentation.
+All execution, consent, budget, review, publication and graph interaction handlers
+are preserved. No A07/WF02, UIService, answer-model or other backend changes.
+
+Final focused offline suite: 98 passed / 0 failed, including six new
+all-screen/provenance/escaping checks and existing graph, answer, A07 and UI
+submission/governance regressions. Browser initialization timed out; pixel-level
+and native graph mouse interactions remain unverified. All 59 protected backend,
+data, dependency and persisted-state hashes match, including 14 original sources.
+No model/embedding calls ($0.00), graph writes, ontology/dependency changes,
+staging, commits, pushes, Stage 6A reliability redesign or Stage 7. The four known
+live A07 failures are unchanged; no new reliability claim is made.
+Report: runtime/stage6b_review.md. Test results: runtime/stage6b_focused_results.json.

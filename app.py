@@ -1,7 +1,7 @@
 """OntoWeave AI Stage 6 local Streamlit client; never runs agents on render."""
 from pathlib import Path
 import streamlit as st
-from ontoweave.ui_style import style
+from ontoweave.ui_style import style,capability_pillars
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='OntoWeave AI',page_icon=str(ROOT/'assets/brand.svg'),layout='wide',initial_sidebar_state='expanded')
@@ -24,18 +24,21 @@ if st.session_state['workspace']=='Landing':
     with b:st.markdown('<div class="ow-brand">OntoWeave AI</div>',unsafe_allow_html=True)
     left,right=st.columns([1.03,1.0],gap='large')
     with left:
-        st.markdown('<div class="ow-hero">From disconnected data to trusted enterprise knowledge.</div>',unsafe_allow_html=True)
+        st.markdown('<div class="ow-eyebrow">Enterprise intelligence / Human-governed</div>',unsafe_allow_html=True)
+        st.markdown('<div class="ow-hero">Discover.<br>Understand.<br><span>Connect.</span></div>',unsafe_allow_html=True)
+        st.markdown('<div class="ow-hero-heading">From disconnected data to trusted enterprise knowledge.</div>',unsafe_allow_html=True)
         st.markdown('<div class="ow-lead">Discover relationships across data systems, govern a unified ontology, and ask grounded business questions.</div>',unsafe_allow_html=True)
         if st.button('Explore →',type='primary',width=220):st.session_state['_goto']='Source Ecosystem';st.rerun()
         st.caption('Healthcare pilot · synthetic data · human-governed knowledge')
     with right:st.image(str(ROOT/'assets/landing.svg'),width='stretch')
+    capability_pillars()
     st.markdown('<div class="ow-footer">OntoWeave AI · Connected evidence. Governed knowledge.</div>',unsafe_allow_html=True)
 else:
     with st.sidebar:
         st.image(str(ROOT/'assets/brand.svg'),width=42)
         if st.button('OntoWeave AI',type='tertiary',width='stretch'):
             st.session_state['_goto']='Landing';st.rerun()
-        st.caption('TRUSTED ENTERPRISE KNOWLEDGE')
+        st.caption('Discover. Understand. Connect.')
         selected=st.radio('Workspace',PAGES,index=PAGES.index(st.session_state['workspace']),key='nav',label_visibility='collapsed')
         st.session_state['workspace']=selected;st.query_params['workspace']=SLUGS[selected]
         st.divider();st.caption('● Local workspace' if ROOT.exists() else 'Workspace unavailable')
