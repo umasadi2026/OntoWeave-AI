@@ -2,7 +2,7 @@
 import json
 import re
 import sqlite3
-from collections import defaultdict
+from collections import defaultdict,deque
 from contextlib import contextmanager
 from decimal import Decimal, InvalidOperation
 from datetime import date, datetime
@@ -16,6 +16,7 @@ from ontoweave.qa_models import validate_plan
 
 MAX_ENTITIES = 1000
 MAX_EDGES = 4000
+MAX_CONNECTION_PATHS = 10000
 
 
 @contextmanager
@@ -139,7 +140,8 @@ class ActiveKnowledge:
                 distinct=sorted({str(v) for v in values if v is not None})
                 property.update(observed_examples=distinct[:6],distinct=len(distinct),unknown=sum(v is None for v in values))
         rules=[dict(r,registry_status='approved',human_approval=o['approval']['decision_id']) for r in o['rules']]
-        return dict(concepts=concepts,relations=relations,rules=rules,limitations=o['limitations'],exceptions=o['exceptions'],financial_policy=o['financial_policy'],graph_version=self.version)
+        from ontoweave.qa_documents import published_document_catalog
+        return dict(concepts=concepts,relations=relations,rules=rules,document_evidence=published_document_catalog(self),source_ids=sorted({n['props']['source_id'] for n in self.nodes.values() if n['kind']=='Asset'}),limitations=o['limitations'],exceptions=o['exceptions'],financial_policy=o['financial_policy'],graph_version=self.version,source_snapshot_id=o['snapshot_id'],default_scope='Current approved source snapshot; no date range is required unless the question calls for temporal filtering.')
 
 
 def decimal(value):
@@ -149,28 +151,30 @@ def decimal(value):
     return result
 
 
-def matches(node, filters, catalog):
+def matches(node, filters, catalog, groups=()):
+    """Literal, bounded CNF predicates evaluated on parameter-selected source rows.
+
+    Legacy filters are AND. Each explicit ALL/ANY group is ANDed with them.
+    Null is false for every comparison except is_missing. Equality retains its
+    legacy case-sensitive default; contains/starts_with default to Unicode
+    casefold. Explicit case_sensitive overrides either. No SQL/regex is emitted.
+    """
     values=json.loads(node['props']['values_json']);concept=node['props']['concept_key']
-    for f in filters:
+    def test(f):
         value=values.get(f.property)
-        if f.operator=='is_missing':
-            if value is not None: return False
-            continue
+        if f.operator=='is_missing':return value is None
         if value is None:return False
         other=f.value
         if f.operator.startswith('date_'):
             value,other=observed_date(value),observed_date(other)
-            if f.operator=='date_eq' and value!=other:return False
-            if f.operator=='date_gte' and value<other:return False
-            if f.operator=='date_lte' and value>other:return False
-            continue
+            return {'date_eq':lambda:value==other,'date_gte':lambda:value>=other,'date_lte':lambda:value<=other}[f.operator]()
         if catalog['concepts'][concept]['properties'][f.property]['type']=='decimal':value,other=decimal(value),decimal(other)
-        if f.operator=='eq' and value!=other:return False
-        if f.operator=='ne' and value==other:return False
-        if f.operator=='contains' and str(other).casefold() not in str(value).casefold():return False
-        if f.operator=='gte' and value<other:return False
-        if f.operator=='lte' and value>other:return False
-    return True
+        elif isinstance(value,str) and isinstance(other,str):
+            case=f.case_sensitive if f.case_sensitive is not None else f.operator not in ('contains','starts_with')
+            if not case:value,other=value.casefold(),other.casefold()
+        return {'eq':lambda:value==other,'ne':lambda:value!=other,'contains':lambda:str(other) in str(value),
+                'starts_with':lambda:str(value).startswith(str(other)),'gte':lambda:value>=other,'lte':lambda:value<=other}[f.operator]()
+    return all(test(f) for f in filters) and all((all if group.junction=='all' else any)(test(f) for f in group.filters) for group in groups)
 
 
 def observed_date(value):
@@ -204,14 +208,70 @@ def calculate(nodes, measure):
     return results
 
 
+def connection_groups(knowledge,plan,result):
+    """Join only actual approved edges along acyclic concept routes, retaining witnesses.
+
+    Connection rows are explanatory evidence, NEVER the input grain of financial
+    aggregates. Matching values, account numbers or unrelated audit events do not
+    create a path. Fail closed when complete path enumeration exceeds the bound.
+    """
+    catalog=knowledge.catalog;selected=result['selections'];adjacency=defaultdict(list)
+    by_id={n['id']:n for rows in selected.values() for n in rows}
+    for step in plan.traversals:
+        adjacency[step.from_concept].append((step.to_concept,step))
+        adjacency[step.to_concept].append((step.from_concept,step))
+    indexed=defaultdict(lambda:defaultdict(list))
+    for edge in result['paths']:
+        if edge['start'] in by_id and edge['end'] in by_id:
+            indexed[edge['props']['semantic_id']][edge['start']].append((edge['end'],edge['id']))
+            indexed[edge['props']['semantic_id']][edge['end']].append((edge['start'],edge['id']))
+    roots=(plan.connection_concepts[:1] if plan.intent=='connections' else [])+([plan.root_concept] if plan.root_concept else [])+[s.concept for s in plan.additional_scopes]
+    visited=set();groups=[]
+    projections={d.concept:d.properties for d in plan.display_properties}
+    def preview(node_id):
+        n=by_id[node_id];concept=n['props']['concept_key'];values=json.loads(n['props']['values_json'])
+        names=projections.get(concept) or list(values)[:3]
+        return dict(entity_id=node_id,concept=concept,concept_name=catalog['concepts'][concept]['name'],values={k:values.get(k) for k in names},locator=json.loads(n['props']['locator_json']),evidence_ids=result['entity_evidence'][node_id])
+    for anchor in roots:
+        if anchor in visited:continue
+        queue=deque([(anchor,[])])
+        while queue:
+            concept,route=queue.popleft()
+            if concept in visited:continue
+            visited.add(concept)
+            if route:
+                paths=[dict(nodes=[n['id']],edges=[]) for n in selected[anchor]]
+                route_details=[]
+                for start,end,step in route:
+                    role=catalog['relations'][step.relation];allowed={n['id'] for n in selected[end]};expanded=[]
+                    for path in paths:
+                        for neighbor,edge_id in indexed[role['semantic_id']][path['nodes'][-1]]:
+                            if neighbor not in allowed:continue
+                            expanded.append(dict(nodes=path['nodes']+[neighbor],edges=path['edges']+[edge_id]))
+                            if len(expanded)>MAX_CONNECTION_PATHS:raise ValueError('Connection path bound exceeded; narrow the scope rather than report partial counts')
+                    paths=expanded
+                    route_details.append(dict(relation=step.relation,name=role.get('name',step.relation),semantic_id=role['semantic_id'],from_concept=start,to_concept=end,published_from=role['from_concept'],published_to=role['to_concept'],scope=role.get('scope'),cardinality=role.get('cardinality','unknown')))
+                matched_sources={p['nodes'][0] for p in paths};matched_targets={p['nodes'][-1] for p in paths}
+                groups.append(dict(from_concept=anchor,to_concept=concept,from_name=catalog['concepts'][anchor]['name'],to_name=catalog['concepts'][concept]['name'],route=route_details,matched_paths=len(paths),distinct_source_records=len(matched_sources),distinct_target_records=len(matched_targets),unmatched_source_records=len(selected[anchor])-len(matched_sources),unmatched_target_records=len(selected[concept])-len(matched_targets),examples=[dict(nodes=[preview(i) for i in p['nodes']],edge_ids=p['edges'],evidence_ids=sorted({e for i in p['nodes'] for e in result['entity_evidence'][i]})) for p in paths[:5]],qualification='Observed paths in the approved snapshot; contextual association does not establish global identity, adjudication or cash receipt.'))
+            for neighbor,step in adjacency[concept]:
+                if neighbor not in visited:queue.append((neighbor,route+[(concept,neighbor,step)]))
+    return sorted(groups,key=lambda g:(-len(g['route']),g['from_concept'],g['to_concept']))
+
+
 def retrieve(knowledge, plan, embed, trace):
-    validate_plan(plan,knowledge.catalog);g=knowledge.graph;version=knowledge.version
-    selected={};paths=[];citations={};entity_evidence=defaultdict(list)
-    scopes=([(plan.root_concept,plan.filters)] if plan.root_concept else [])+[(s.concept,s.filters) for s in plan.additional_scopes]
-    for concept,filters in scopes:
+    plan=validate_plan(plan,knowledge.catalog);g=knowledge.graph;version=knowledge.version
+    if knowledge.catalog.get('graph_version') and plan.mode!='unanswerable' and plan.request is None:raise ValueError('New production retrieval requires a locked question request; historical answers remain read-only')
+    selected={};paths=[];citations={};entity_evidence=defaultdict(list);selection_audit={}
+    scopes=([(plan.root_concept,plan.filters,plan.filter_groups)] if plan.root_concept else [])+[(s.concept,s.filters,s.filter_groups) for s in plan.additional_scopes]
+    from ontoweave.qa_request import primary_concepts
+    primary=primary_concepts(plan,[c for c,_,_ in scopes])
+    def source_allowed(node,concept):
+        return not plan.source_ids or concept not in primary or node['props'].get('source_id') in plan.source_ids
+    for concept,filters,groups in scopes:
         rows=g.run('entities',version=version,concept=concept,limit=MAX_ENTITIES+1)
         if len(rows)>MAX_ENTITIES:raise ValueError('Entity bound exceeded; narrow the question')
-        selected[concept]=[n for n in rows if matches(n,filters,knowledge.catalog)]
+        selected[concept]=[n for n in rows if source_allowed(n,concept) and matches(n,filters,knowledge.catalog,groups)]
+        selection_audit[concept]=dict(examined_ids=sorted(n['id'] for n in rows),initial_selected_ids=sorted(n['id'] for n in selected[concept]),bound_exceeded=False)
         trace.event('tool',name='graph_entities',concept=concept,examined=len(rows),selected=len(selected[concept]))
     for step in plan.traversals:
         sources=selected[step.from_concept];ids={n['id'] for n in sources};r=knowledge.catalog['relations'][step.relation]
@@ -221,13 +281,18 @@ def retrieve(knowledge, plan, embed, trace):
         if len(target_ids)>MAX_ENTITIES:raise ValueError('Traversal target bound exceeded')
         targets=g.run('entity_ids',version=version,ids=sorted(target_ids),limit=MAX_ENTITIES+1)
         if any(t['props']['concept_key']!=step.to_concept for t in targets):raise ValueError('Traversal endpoint concept mismatch')
-        targets=[t for t in targets if matches(t,step.filters,knowledge.catalog)];allowed={n['id'] for n in targets}
+        existing={n['id'] for n in selected[step.to_concept]} if step.to_concept in selected else None
+        targets=[t for t in targets if (existing is None or t['id'] in existing) and source_allowed(t,step.to_concept) and matches(t,step.filters,knowledge.catalog,step.filter_groups)];allowed={n['id'] for n in targets}
         edges=[e for e in edges if (e['end'] if forward else e['start']) in allowed]
         matched={e['start'] if forward else e['end'] for e in edges}
         if step.retain_sources!='all':selected[step.from_concept]=[n for n in sources if (n['id'] in matched)==(step.retain_sources=='matched')]
         if step.retain_sources=='unmatched':targets=[];edges=[]
         selected[step.to_concept]=targets;paths.extend(edges)
-        trace.event('tool',name='graph_traversal',relation=step.relation,sources=len(sources),targets=len(targets),edges=len(edges),unmatched_sources=len(ids-matched))
+        trace.event('tool',name='graph_traversal',relation=step.relation,sources=len(sources),targets=len(targets),edges=len(edges),unmatched_sources=len(ids-matched),preselected_target_intersected=existing is not None)
+    # A later predicate may restrict a preselected cohort. Do not retain edges
+    # outside the final observed scopes or manufacture links between equal values.
+    selected_ids={n['id'] for rows in selected.values() for n in rows}
+    paths=[e for e in paths if e['start'] in selected_ids and e['end'] in selected_ids]
     all_ids={n['id'] for rows in selected.values() for n in rows}
     if len(all_ids)>2000:raise ValueError('Evidence cohort bound exceeded')
     supporting=g.run('evidence',version=version,ids=sorted(all_ids),limit=2001) if all_ids else []
@@ -235,11 +300,20 @@ def retrieve(knowledge, plan, embed, trace):
     for row in supporting:
         entity_evidence[row['entity']].append(row['evidence']);citations[row['evidence']]=citation(knowledge,row['evidence'])
     if any(not entity_evidence[i] for i in all_ids):raise ValueError('Entity lacks original source evidence')
+    role_summaries=[]
+    for step in plan.traversals:
+        role=knowledge.catalog['relations'][step.relation]
+        proof_ids={e['end'] for e in getattr(knowledge,'material',{}).get('edges',[]) if e['start']==role['semantic_id'] and e['props']['kind']=='SUPPORTED_BY'}
+        for eid in proof_ids:citations[eid]=citation(knowledge,eid)
+        role_summaries.append(dict(relation=step.relation,name=role.get('name',step.relation),from_name=knowledge.catalog['concepts'][role['from_concept']]['name'],to_name=knowledge.catalog['concepts'][role['to_concept']]['name'],semantic_id=role['semantic_id'],observed_edges=sum(e['props']['semantic_id']==role['semantic_id'] for e in paths),cardinality=role.get('cardinality','unknown'),scope=role.get('scope'),definition_evidence_ids=sorted(proof_ids)))
     documents=[]
-    if plan.vector_query:
-        documents=g.vector(version,embed(plan.vector_query),10)
+    if plan.vector_query and not (plan.document and plan.document.coverage=='complete'):
         page_scope={eid for eid in citations if citations[eid]['locator']['kind']=='pdf_page'}
-        if page_scope:documents=[hit for hit in documents if hit['evidence_id'] in page_scope]
+        if not page_scope and (plan.document or plan.root_concept):
+            trace.event('tool',name='vector_scope_empty',reason='No authorized document pages in selected scope; no query embedding requested')
+        else:
+            documents=g.vector(version,embed(plan.vector_query),10)
+            if page_scope:documents=[hit for hit in documents if hit['evidence_id'] in page_scope]
         documents=documents[:5]
         for hit in documents:
             chunk=knowledge.nodes.get(hit['id'])
@@ -255,14 +329,22 @@ def retrieve(knowledge, plan, embed, trace):
             measures.append(result)
     trace.event('tool',name='deterministic_calculation',measures=len(measures),grain='deduplicated original source record; decimals; unknowns retained')
     transformations=[]
-    scopes=scopes+[(s.to_concept,s.filters) for s in plan.traversals]
-    for concept,filters in scopes:
-        for f in filters:
+    scopes=scopes+[(s.to_concept,s.filters,s.filter_groups) for s in plan.traversals]
+    for concept,filters,groups in scopes:
+        for f in list(filters)+[item for group in groups for item in group.filters]:
             if f.operator.startswith('date_'):
                 for n in selected.get(concept,[]):
                     original=json.loads(n['props']['values_json']).get(f.property)
                     if original is not None:transformations.append(dict(entity_id=n['id'],property=f.property,original=original,normalized_date=observed_date(original),method='ISO_or_compact_ISO_date_predicate_only; source_value_unchanged'))
-    return dict(selections=selected,paths=paths,documents=documents,calculations=measures,citations=citations,entity_evidence=dict(entity_evidence),query_transformations=transformations,version=version)
+    result=dict(selections=selected,paths=paths,documents=documents,calculations=measures,citations=citations,entity_evidence=dict(entity_evidence),query_transformations=transformations,version=version,relationship_summaries=role_summaries,selection_audit=selection_audit)
+    result['connections']=connection_groups(knowledge,plan,result)
+    if plan.document:
+        from ontoweave.qa_documents import read_document_observations,related_source_differences
+        result['document_statements'],result['document_coverage']=read_document_observations(knowledge,plan,result)
+        result['source_differences']=related_source_differences(knowledge,plan,result,result['document_statements'])
+        trace.event('tool',name='original_document_evidence',pages_scanned=result['document_coverage']['pages_scanned'],matched_pages=len(result['document_statements']),coverage_complete=result['document_coverage']['complete'])
+    if plan.traversals:trace.event('tool',name='verified_connection_paths',routes=len(result['connections']),complete_path_bound=MAX_CONNECTION_PATHS)
+    return result
 
 
 def citation(knowledge,eid):

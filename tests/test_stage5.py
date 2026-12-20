@@ -145,10 +145,10 @@ class Stage5Tests(unittest.TestCase):
         model=FakeModel(QuestionPlan(mode='unanswerable',clarification='Synthetic future forecast absent from approved semantics.'))
         out=self.workflow(model=model).ask('Synthetic future forecast')
         self.assertEqual(out['status'],'Needs clarification');self.assertEqual(self.graph.calls,[]);self.assertEqual(out['citations'],{})
-    def test_invalid_interpretation_is_quarantined_and_requests_clarification(self):
+    def test_invalid_interpretation_is_quarantined_as_internal_failure(self):
         flow=self.workflow(model=FakeModel(QuestionPlan(mode='structured',root_concept='invented')))
         out=flow.ask('Synthetic unavailable knowledge')
-        self.assertEqual(out['status'],'Needs clarification');self.assertEqual(self.graph.calls,[])
+        self.assertEqual(out['status'],'Planning failed');self.assertEqual(self.graph.calls,[]);self.assertEqual(flow.model.calls,2)
         rejected=flow.store.get('rejected_interpretation')
         self.assertEqual(rejected['status'],'quarantined_not_executed');self.assertEqual(rejected['proposed_plan']['root_concept'],'invented')
     def test_question_bounds(self):

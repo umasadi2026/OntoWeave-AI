@@ -501,3 +501,189 @@ Detailed report: `runtime/stage5_review.md`; smoke results, final protection ver
 per-question artifacts/checkpoints and usage ledger are under runtime and Git-ignored.
 No commit, push or Stage 6 work occurred. Suggested commit:
 `Implement A07 guarded GraphRAG and persistent WF02 question answering`.
+
+
+## Stage 6 ? Streamlit UI implemented; browser verification unverified by user instruction
+
+Implemented the static landing, exactly five workspaces, and the internal two-step
+human-review checkpoint over the existing Stage 1?5 services. Includes source
+inventory/schema/CSV/PDF previews, actual discovery history/events and explicit
+run/resume, governed Include/Defer/correct/approve/reject, separate guarded publication,
+active-version concept/entity graph search/select/expand/provenance, and real Q&A
+submission/history/clarification/evidence/traces with budget consent and no calls on render.
+The graph component implements canvas pan/zoom/drag/Fit and selection callbacks;
+physical browser behavior has NOT been verified.
+
+Final complete regression: **127 passed / 0 failed** (110 prior + 17 Stage 6).
+Focused final UI rerun: **17 passed / 0 failed**. Source previews, active/bounded graph
+reads, AppTest screens/navigation, isolated review/mutation guards, Q&A persistence
+and rerun deduplication passed. Streamlit launch/HTTP health 200 and pip check passed.
+No paid API tests were run: additional Stage 6 expenditure **$0.00**. All 14 sources
+match ZIP/HEAD bytes, 19 protected files and both graph versions remain unchanged.
+No production knowledge was approved or graph data modified by UI tests.
+
+Chrome computer-use permission was denied. The user explicitly instructed finishing
+with browser visual testing marked unverified. No application screenshots or physical
+canvas gesture checks are claimed. **Stage 7 readiness is not claimed until manual
+browser/layout/gesture verification.** Existing Version 4/cache-only publisher guards,
+operator-led draft sidecar approval and synchronous execution limits are documented.
+
+Installed only Streamlit 1.68.0, st-link-analysis 0.4.0 and required dependencies;
+requirements.txt was updated from the verified project virtual environment. No new
+agent, independent web service, private QA access, commit/push or Stage 7 work.
+Report: `runtime/stage6_review.md`; tests: `runtime/stage6_regression_final.log`,
+`runtime/stage6_ui_tests.log`; protection: `runtime/stage6_final_verification.json`.
+Launch: `.\.venv\Scripts\python.exe -m streamlit run app.py` (local 127.0.0.1:8501).
+Proposed commit: `Implement Streamlit workspaces and governed Stage 6 UI integration`.
+
+
+## Focused Ask Enterprise AI interpretation remediation (2026-12-19)
+
+Inspected persisted question `qa-60d1e826c19743959d659562a12f068d`.
+Its actual approved-role plan was rejected before retrieval because selected
+additional cohorts were mistaken for graph cycles. Added actual forest-cycle/depth
+validation, intersection of preselected target cohorts, bounded shared-intermediary
+path explanations and approved role/evidence references in backend and Ask UI.
+The active approved snapshot is explicit context when no temporal restriction is
+requested. Precise future rejection reasons are persisted; historical execution
+and checkpoint records are unchanged. No question-specific answer or mapping was
+added, and financial source-record grain/evidence/approval safeguards remain.
+
+Read-only replay of the saved proposal answers with 100 complete encounter-to-claim
+paths through actual clinical-event IDs and 303 source citations. The 101-edge
+broad audit association remains distinct from the 100-edge VST_EXPORT claim role.
+Pre-change offline regression: 127 passed / 0 failed. Final targeted verification:
+24 A07 + 10 new connection tests passed / 0 failed. Full final regression outcome
+is recorded in `runtime/graphrag_linkage_review.md` and its linked test log.
+All 21 protected file hashes match, including source data, registries, question
+history/checkpoints and API ledgers. Active graph integrity verified read-only.
+No new API calls ($0.00); fresh paid interpretation deliberately not run.
+Report: `runtime/graphrag_linkage_review.md`; actual offline replay:
+`runtime/graphrag_linkage_offline_replay.json`. No commit/push or Stage 7 work.
+
+Final full offline regression: 137 passed / 0 failed in 227.909 seconds; exit 0.
+
+
+Focused repeated-scope remediation: generic compatible concept-scope conjunction before validation, retaining original predicates and relationships and auditing normalization. Contradictory/unsupported scopes rejected. Both persisted failed question plans now replay offline as Answered: 100 encounter-to-claim paths (303 citations), and one EOB original page (with its one approved claim association independently retrieved and verified). Final affected regressions: 46 passed / 0 failed (12 new normalization, 10 connection, 24 A07). No new API calls; 21 protected hashes unchanged. Report: runtime/qa_scope_normalization_review.md; replay: runtime/qa_scope_normalization_replays.json. No Stage 7, commit or push.
+
+
+## Ontology-bound A07 question planning and bounded repair remediation
+
+Latest browser trace qa-cf0a8450df414425abaeb6cae860fee6 contained a repeated
+r1 traversal and disconnected requested entities; it failed cycle/duplicate-join
+validation before retrieval. Added strict ontology-bound traversal direction and
+target-property variants, explicit connection endpoints, definition-based entity
+selection, bounded approved route context, deterministic compatible scope and
+reference normalization, and safe path ordering/orientation. Target predicates
+and source-retention conditions are preserved. Explicit endpoints impose the
+stricter connection constraint. Genuine conflicts/cycles still fail closed.
+
+An invalid internal plan gets at most one specific-error/schema-guided repair;
+all attempts and normalization are persisted. Exhausted repair is Planning failed,
+separate from genuine Needs clarification. Read-only/evidence/approval checks,
+source-record financial grain and active-version safeguards remain in force.
+The mixed CSV/PDF evidence dropdown refresh closure was also corrected and tested.
+
+Final complete regression: 172 passed / 0 failed, 218.561 seconds. All four live
+scenarios passed (two original questions and their paraphrases), independently
+verified by final-code offline replay. Earlier unsuccessful attempts and two
+budget-blocked calls remain in history. Encounter formulations retrieved 100
+actual complete paths and 302 citations; EOB formulations retrieved one approved
+claim/document link and two original citations including EOB_C301.pdf page 1.
+
+Across all live rounds: 19 completed chat requests, 189867 input / 3351 output
+tokens, no embedding calls, estimated additional $0.0813084 within the unchanged
+shared $0.10 cap. Conservative input reservations were not bypassed; simple final
+checks tightened output caps to 512/384 tokens, while production default remains
+2200 (constructor permits only 256..2200). No unresolved new charges. All 18
+protected original-source/approval/cache files and active graph (1554 nodes /
+3972 relationships) remain unchanged. No dependency installs, approval, publication,
+private QA access, commit/push or Stage 7. Existing browser visual-verification
+limitation is unchanged; Streamlit functional tests passed.
+
+Detailed report: runtime/qa_plan_repair_review.md. Acceptance audit:
+runtime/qa_plan_repair_verified_acceptance.json. Final regression:
+runtime/qa_plan_repair_complete_regression_tests.log.
+
+
+## Ask Enterprise AI business-answer presentation
+
+Added a reusable deterministic presentation model and Streamlit adapter over each
+question's existing verified answer, approved catalog and persisted retrieval.
+Business summaries, amounts/outcomes/dates and numbered filename/page/row citations
+lead; contextual unknowns and applicable open exceptions remain visible. Raw
+records, hashes, cardinality metadata, original technical response, full limitations
+and execution/cost details are expandable. Applies to record/report, calculation,
+relationship, document, hybrid, empty, clarification and planning-error answers.
+No question-specific mappings or answers were added. Dates are formatted only
+when unambiguous, currency symbols require explicit same-amount source evidence,
+and calculation grain/precision/groups are unchanged. Legacy connection summaries
+are derived only from the existing approved saved paths with the bounded formatter.
+
+Offline verification: all 24 existing verified answers across six persisted answer
+categories; 47 tests passed / 0 failed in 6.409 seconds (22 presentation, 24 A07 and
+1 existing UI submit/refresh regression). Streamlit AppTest rendered/refreshed the
+saved categories and checked technical JSON is expandable. No browser visual
+verification is claimed. All 21 protected source/runtime/registry/cache/usage files
+remain byte-identical. No Neo4j/OpenAI API calls; additional cost $0.00. No retrieval
+safeguard changes, dependency installs, approvals, commit/push or Stage 7 work.
+Report: runtime/answer_presentation_review.md; offline views:
+runtime/answer_presentation_offline_views.json; final log:
+runtime/answer_presentation_complete_tests.log. Refresh Ask Enterprise AI and open
+a saved answer to verify the presentation without running a new question.
+
+
+## Focused Stage 6 visual polish
+
+Explorer-only styles enlarge concept/entity nodes to 80/64 px and labels to 18/14 px;
+label-aware initial fit, directed concept layout, compact entity spacing, category
+shapes/palette/legend and selected-state styling improve readability. Actual graph
+roles/directions, selection callbacks, native pan/zoom/drag, search, filters,
+neighbor limits and reset are preserved. No backend logic or other screen redesign.
+
+Discovery Center now renders separate A02/A03/A04 parallel branches, A05 convergence,
+human review and gated A06. A07 is a separate on-demand WF02 lane. Current saved
+checkpoint status and timestamped historical agent status are explicitly distinct;
+unknown status in loaded history is not represented as a skipped/live agent.
+
+Offline verification: 56 passed / 0 failed in 11.951 seconds (9 polish, 22 answer
+presentation, 24 A07, 1 UI submit/refresh). Actual saved publication/SQLite history
+were used without API clients; callbacks/search/concept/source/role filters,
+neighbor expansion/bounds/reset/direction and historical-status semantics passed.
+Browser pixel verification and native mouse pan/zoom/drag remain unverified under
+the earlier Chrome restriction; no new visual-browser verification is claimed.
+No API calls, graph writes, dependency installs, approvals, commit/push or Stage 7.
+Report: runtime/stage6_visual_polish_review.md; verification:
+runtime/stage6_visual_polish_verification.json; test log:
+runtime/stage6_polish_final_regression.log; static workflow preview:
+runtime/stage6_workflow_polish_preview.html.
+
+
+### Stage 6 focused A07 stabilization (2026-12-19)
+
+Implemented approved-schema typed question requests, deterministic record versus
+relationship normalization, literal prefix and explicit ALL/ANY filtering, locked
+intent/source/measure fidelity during the one bounded repair, original-document
+page coverage and quoted observations, separate contextual source differences,
+and complete bounded answer verification/pagination. Financial grain, patient
+identity and publication authority safeguards are retained. Existing answer tables
+support pagination; UI design/navigation/styles are unchanged.
+
+Offline replays of the two persisted failures use corrected declarative requests
+against the actual approved artifact, not fresh LLM interpretation: nine patient
+source records (three pages), and four document-reported denials across all ten
+original EOB pages. Independent original SQLite/PDF/CSV oracles agree. Two source
+differences are retained separately rather than substituting remittance reasons.
+Focused capability tests: 28 passed / 0 failed. Full offline regression results:
+runtime/a07_stabilization_test_results.json. Live graph-dependent UIReadTests are
+excluded explicitly, not counted as passed. Detailed report:
+runtime/a07_stabilization_review.md. Source oracle and replay outputs:
+runtime/a07_stabilization_source_oracles.json and a07_stabilization_replays.json.
+All 34 protected files, including 14 original sources, match before hashes.
+No paid API calls ($0.00), graph writes, approvals, dependency changes, commit,
+push, Stage 6B or Stage 7. Fresh model and real vector verification still require
+separate paid-call approval. This is readiness for bounded live verification,
+not a claim that fresh natural-language interpretation has been verified.
+
+
+Final offline regression execution: 223 passed / 0 failed, 223.563 seconds; 8 live graph-dependent tests excluded. The 28 focused stabilization tests are included in the 223 total, not additional to it.
